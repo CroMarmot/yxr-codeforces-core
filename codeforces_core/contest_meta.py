@@ -1,4 +1,3 @@
-from dataclasses import dataclass, field
 from enum import Enum
 from typing import List, cast
 from bs4 import BeautifulSoup
@@ -6,6 +5,7 @@ import bs4
 from lxml import html
 from lxml.etree import _Element
 from lxml.html import HtmlMixin
+from pydantic import BaseModel, Field
 
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
 from .util import soup_find_bs4Tag
@@ -17,8 +17,7 @@ class E_STATUS(str, Enum):
   ERROR = "ERROR"
 
 
-@dataclass
-class ProblemMeta:
+class ProblemMeta(BaseModel):
   id: str = ''
   url: str = ''
   name: str = ''
@@ -29,28 +28,24 @@ class ProblemMeta:
   contest_id: str = ''
 
 
-@dataclass
-class ContestMeta:
+class ContestMeta(BaseModel):
   id: str = ''
   url: str = ''
-  problems: List[ProblemMeta] = field(default_factory=lambda: [])
+  problems: List[ProblemMeta] = Field(default_factory=list)
 
 
-@dataclass
-class Questions:
+class Questions(BaseModel):
   when: str
   Q: str
   A: str
 
 
-@dataclass
-class Materials:
+class Materials(BaseModel):
   text: str
   url: str
 
 
-@dataclass
-class ContestPage:
+class ContestPage(BaseModel):
   id: str
   url: str
   title: str

@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 import json
 import re
 from typing import List
@@ -7,22 +6,21 @@ from lxml import html
 from lxml.etree import ElementBase
 from datetime import datetime, timedelta
 from bs4 import BeautifulSoup
+from pydantic import BaseModel
 
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
 from .kwargs import extract_common_kwargs
 from .util import soup_find_bs4Tag, soup_findall, typedxpath
 
 
-@dataclass
-class CodeforcesUser:
+class CodeforcesUser(BaseModel):
   name: str
   title: str
   class__: str
   profile: str
 
 
-@dataclass
-class ContestListItem:
+class ContestListItem(BaseModel):
   id: int
   title: str
   authors: List[CodeforcesUser]
@@ -72,8 +70,7 @@ def is_contest_running(item: ContestListItem) -> bool:
   return now >= start and now < end
 
 
-@dataclass
-class ContestList:
+class ContestList(BaseModel):
   upcomming: List[ContestListItem]
   history: List[ContestListItem]
 

@@ -1,8 +1,8 @@
-from dataclasses import dataclass
 from enum import Enum
 from typing import List, cast
 from lxml import html
 from lxml.etree import _Element
+from pydantic import BaseModel
 
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
 from . import util
@@ -15,8 +15,7 @@ class RegisterResultMsg(str, Enum):
   Empty = ''
 
 
-@dataclass
-class RegisterResult:
+class RegisterResult(BaseModel):
   title: str = ''
   msg: RegisterResultMsg = RegisterResultMsg.Empty  # example: already register, TODO 有些比赛会 None
 

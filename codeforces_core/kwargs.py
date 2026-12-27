@@ -1,12 +1,13 @@
-from dataclasses import dataclass
 import logging
+
+from pydantic import BaseModel, ConfigDict
 
 from .constants import LIB_NAME
 from .logging import create_logger
 
 
-@dataclass
-class ExtractResult:
+class ExtractResult(BaseModel):
+  model_config = ConfigDict(arbitrary_types_allowed=True)
   logger: logging.Logger
 
 

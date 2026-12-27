@@ -1,34 +1,31 @@
-from dataclasses import dataclass, field
 import re
 from typing import List, Optional
 from bs4 import BeautifulSoup
 import bs4
+from pydantic import BaseModel, Field
 
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
 
 # TODO post toggle showunofficial
 
 
-@dataclass
-class StandingProblem:
+class StandingProblem(BaseModel):
   id: str = ''
   score: str = ''
   time: str = ''
 
 
-@dataclass
-class StandingRow:
+class StandingRow(BaseModel):
   rank: str = ''
   who: str = ''
   passed: Optional[str] = None
   score: str = ''
   hack: str = ''
   penalty: str = ''
-  problems: List[StandingProblem] = field(default_factory=lambda: [])
+  problems: List[StandingProblem] = Field(default_factory=list)
 
 
-@dataclass
-class Standing:
+class Standing(BaseModel):
   head: List[str]
   rows: List[StandingRow]
   url: str = ''

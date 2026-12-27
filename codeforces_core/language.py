@@ -1,13 +1,12 @@
-from dataclasses import dataclass
 from typing import List
 from bs4 import BeautifulSoup
 import bs4
+from pydantic import BaseModel
 
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
 
 
-@dataclass
-class Lang:
+class Lang(BaseModel):
   text: str
   value: str
 

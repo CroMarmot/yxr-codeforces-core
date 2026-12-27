@@ -1,9 +1,9 @@
-from dataclasses import dataclass
 from typing import Optional, Tuple
 from random import choice
 from lxml import html
 from lxml.html import HtmlElement
 import logging
+from pydantic import BaseModel
 
 from codeforces_core.constants import CF_HOST
 
@@ -14,8 +14,7 @@ from .interfaces.AioHttpHelper import AioHttpHelperInterface
 default_login_url = "/enter?back=%2F"
 
 
-@dataclass
-class LoginResult:
+class LoginResult(BaseModel):
   html: str = ''
   csrf: str = ''
   ftaa: str = ''

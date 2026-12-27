@@ -1,20 +1,18 @@
-from dataclasses import dataclass, field
 from enum import Enum
 from typing import List
 from bs4 import BeautifulSoup
 import bs4
+from pydantic import BaseModel, Field
 
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
 
 
-@dataclass
-class TestCase:
+class TestCase(BaseModel):
   in_data: str
   out_data: str
 
 
-@dataclass
-class ProblemInfo:
+class ProblemInfo(BaseModel):
   # testcases: List[TestCase]
   title: str
   level: str
@@ -26,8 +24,7 @@ class ProblemInfo:
   note: str
 
 
-@dataclass
-class ParseProblemResult(object):
+class ParseProblemResult(BaseModel):
 
   class Status(str, Enum):
     AC = 'AC'
@@ -36,7 +33,7 @@ class ParseProblemResult(object):
 
   status: Status = Status.NOTVIS
   title: str = ''
-  test_cases: List[TestCase] = field(default_factory=lambda: [])
+  test_cases: List[TestCase] = Field(default_factory=list)
   id: str = ''
   oj: str = ''
   description: str = ''
@@ -106,6 +103,6 @@ async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: st
     for i in range(len(test_case_inputs)):
       t_in = test_case_inputs[i].find(name='pre').get_text("\n").strip(" \r\n")
       t_out = test_case_outputs[i].find(name='pre').get_text("\n").strip(" \r\n")
-      problem.test_cases.append(TestCase(t_in, t_out))
+      problem.test_cases.append(TestCase(in_data=t_in, out_data=t_out))
 
   return problem

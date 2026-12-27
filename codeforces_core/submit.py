@@ -1,8 +1,8 @@
 from collections import defaultdict
-from dataclasses import dataclass, field
 from os import path
 from typing import Any, List, Tuple
 from lxml import html
+from pydantic import BaseModel, Field
 
 # from .ui import BLUE, GREEN, RED, redraw
 from .util import typedxpath
@@ -116,9 +116,8 @@ async def async_submit(http: AioHttpHelperInterface, contest_id: str, level: str
   return status.id, resp
 
 
-# TODO move oiterminal code to here use dataclass
-@dataclass
-class SubmissionPageResult:
+# TODO move oiterminal code to here use model
+class SubmissionPageResult(BaseModel):
   id: str = ''
   url: str = ''
   verdict: str = ''
@@ -153,9 +152,8 @@ async def async_fetch_submission_page(http: AioHttpHelperInterface, problem_url:
   return list(filter(lambda o: o.url.endswith(problem_key), result))
 
 
-@dataclass
-class SubmissionWSResult:
-  source: Any = field(default_factory=lambda: defaultdict(dict))
+class SubmissionWSResult(BaseModel):
+  source: Any = Field(default_factory=lambda: defaultdict(dict))
   submit_id: int = 0  # 注意 这个ws返回的是int不是str
   contest_id: int = 0
   title: str = ''

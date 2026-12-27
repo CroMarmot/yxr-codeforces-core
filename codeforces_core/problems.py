@@ -1,7 +1,7 @@
-from dataclasses import dataclass
 import logging
 from typing import Any, List, cast
 from lxml import html
+from pydantic import BaseModel
 
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
 from .kwargs import extract_common_kwargs
@@ -31,14 +31,12 @@ def extract_testcases(tags):
   return ret
 
 
-@dataclass
-class TestCase:
+class TestCase(BaseModel):
   in_data: str
   out_data: str
 
 
-@dataclass
-class ProblemInfo:
+class ProblemInfo(BaseModel):
   # testcases: List[TestCase]
   title: str
   level: str

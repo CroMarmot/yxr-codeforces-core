@@ -23,7 +23,7 @@ dependencies = [
   "requests",
   "beautifulsoup4",
   "lxml",
-  "dataclasses-json",
+  "pydantic >= 2",
   "Brotli",
 ]
 [project.urls]
