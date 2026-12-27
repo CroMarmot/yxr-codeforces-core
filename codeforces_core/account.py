@@ -28,10 +28,15 @@ class LoginResult:
 
 
 def is_user_logged_in(html_data: str) -> bool:
+  if not html_data:
+    return False
   doc = html.fromstring(html_data)
+  # 非正常页面（如 Cloudflare / 反爬检查页）没有 lang-chooser，不能据此判断为已登录
+  if not typedxpath(doc, './/div[@class="lang-chooser"]'):
+    return False
   links = typedxpath(doc, './/div[@class="lang-chooser"]/div[not(@style)]/a[@href]')
   for m in links:
-    if m.text.strip() in ["Register", "Enter"]:
+    if m.text and m.text.strip() in ["Register", "Enter"]:
       return False
   return True
 
@@ -44,6 +49,8 @@ async def async_fetch_logged_in(http: AioHttpHelperInterface, login_url=default_
   logger = extract_common_kwargs(**kw).logger
 
   html_data = await http.async_get(login_url)
+  if not html_data:
+    return False, ''
   uc, usmc, cc, pc, csrf_token, ftaa, bfaa = extract_channel(html_data, logger=logger)
 
   if is_user_logged_in(html_data=html_data):
@@ -55,6 +62,8 @@ async def async_fetch_logged_in(http: AioHttpHelperInterface, login_url=default_
 # No exception, handler inside
 def extract_channel(html_data: str,
                     logger: Optional[logging.Logger] = None) -> Tuple[str, str, str, str, str, str, str]:
+  if not html_data:
+    return '', '', '', '', '', '', ''
   doc = html.fromstring(html_data)
 
   def xpath_content(el: HtmlElement, s: str) -> str:
@@ -73,7 +82,8 @@ def extract_channel(html_data: str,
     csrf_token = typedxpath(doc, './/span[@class="csrf-token"]')[0].get('data-csrf')
     assert len(csrf_token) == 32, "Invalid CSRF token"
   except Exception as e:
-    if logger: logger.exception(e)
+    # 部分页面（如异常页/检查页）没有 csrf-token，属于正常情况，不输出异常栈
+    if logger: logger.debug(f'extract_channel: csrf-token not found: {e}')
     csrf_token = ''
   ftaa = ''.join([choice('abcdefghijklmnopqrstuvwxyz0123456789') for x in range(18)])
   # bfaa : Fingerprint2.x64hash128
@@ -119,6 +129,8 @@ async def async_login(http: AioHttpHelperInterface,
   """
   logger = extract_common_kwargs(**kw).logger
   html_data = await http.async_get(login_url)
+  if not html_data:
+    return LoginResult()
   csrf_token, ftaa, bfaa = extract_channel(html_data, logger=logger)[4:7]
 
   _39ce7 = http.get_cookie(CF_HOST, '39ce7')
@@ -134,6 +146,8 @@ async def async_login(http: AioHttpHelperInterface,
       '_tta': _tta,
   }
   html_data = await http.async_post(login_url, login_data)
+  if not html_data:
+    return LoginResult()
   # uc, usmc, cc, pc, csrf_token, ftaa, bfaa = extract_channel(html_data)
   uc, usmc, cc, pc = extract_channel(html_data, logger=logger)[0:4]
 
