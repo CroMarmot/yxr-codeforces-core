@@ -55,7 +55,7 @@ codeforces\_core.websocket module
 
 .. automodule:: codeforces_core.websocket
    :noindex:
-   :members: create_contest_ws_task, create_ws_task
+   :members: create_contest_ws_task_yield
 
 
 codeforces\_core.contest_standing module

@@ -17,133 +17,141 @@ codeforces\_core.account module
 
 .. automodule:: codeforces_core.account
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.constants module
 ---------------------------------
 
 .. automodule:: codeforces_core.constants
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.contest\_list module
 -------------------------------------
 
 .. automodule:: codeforces_core.contest_list
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.contest\_meta module
 -------------------------------------
 
 .. automodule:: codeforces_core.contest_meta
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.contest\_register module
 -----------------------------------------
 
 .. automodule:: codeforces_core.contest_register
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.contest\_standing module
 -----------------------------------------
 
 .. automodule:: codeforces_core.contest_standing
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.httphelper module
 ----------------------------------
 
 .. automodule:: codeforces_core.httphelper
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.kwargs module
 ------------------------------
 
 .. automodule:: codeforces_core.kwargs
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.language module
 --------------------------------
 
 .. automodule:: codeforces_core.language
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.logging module
 -------------------------------
 
 .. automodule:: codeforces_core.logging
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.problem module
 -------------------------------
 
 .. automodule:: codeforces_core.problem
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.problems module
 --------------------------------
 
 .. automodule:: codeforces_core.problems
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
+
+codeforces\_core.settings module
+--------------------------------
+
+.. automodule:: codeforces_core.settings
+   :members:
+   :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.submit module
 ------------------------------
 
 .. automodule:: codeforces_core.submit
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.url module
 ---------------------------
 
 .. automodule:: codeforces_core.url
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.util module
 ----------------------------
 
 .. automodule:: codeforces_core.util
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 codeforces\_core.websocket module
 ---------------------------------
 
 .. automodule:: codeforces_core.websocket
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 Module contents
 ---------------
 
 .. automodule:: codeforces_core
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:

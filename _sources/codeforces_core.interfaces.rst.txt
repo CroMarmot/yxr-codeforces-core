@@ -9,13 +9,13 @@ codeforces\_core.interfaces.AioHttpHelper module
 
 .. automodule:: codeforces_core.interfaces.AioHttpHelper
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 Module contents
 ---------------
 
 .. automodule:: codeforces_core.interfaces
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
