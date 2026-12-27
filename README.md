@@ -1,6 +1,6 @@
 # yxr-codeforces-core
 
-python3.8+ ([typing.Protocol](https://docs.python.org/3/library/typing.html#typing.Protocol) New in version 3.8.)
+python3.10~3.14
 
 | feature                          | code | inline example doc | unit test | e2e test |
 | -------------------------------- | ---- | ------------------ | --------- | -------- |
