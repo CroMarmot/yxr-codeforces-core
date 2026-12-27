@@ -8,12 +8,12 @@ jobs:
   sphinx_2_gp_job:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     - name: Setup Python
-      uses: actions/setup-python@v4.5.0
+      uses: actions/setup-python@v5
       with:
         # Version range or exact version of Python or PyPy to use, using SemVer's version range syntax. Reads from .python-version if unset.
-        python-version: "3.10"
+        python-version: "3.13"
     - name: Install Dependencies
       run: |
         pip install .
@@ -23,7 +23,7 @@ jobs:
         sphinx-apidoc -f -o docs/ . tests setup.py
         cd docs && make html
     - name: Deploy
-      uses: peaceiris/actions-gh-pages@v3
+      uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         publish_dir: ./docs/_build/html/
