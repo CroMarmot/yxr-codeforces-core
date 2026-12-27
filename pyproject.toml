@@ -24,6 +24,7 @@ keywords = ["codeforces", "api", "yxr"]
 license = { file="LICENSE" }
 dependencies = [
   "aiohttp",
+  "yarl",
   "pyaes",
   "requests",
   "beautifulsoup4",

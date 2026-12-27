@@ -6,6 +6,7 @@ from os import path
 import asyncio
 import aiohttp
 import pyaes
+from yarl import URL
 import json
 import re
 
@@ -162,7 +163,7 @@ class HttpHelper(AioHttpHelperInterface):
     return self.tokens
 
   def get_cookie(self, host: str, key: str) -> Optional[str]:
-    d = self.cookie_jar.filter_cookies(host)
+    d = self.cookie_jar.filter_cookies(URL(host))
     if self.cookie_jar:
       try:
         if not d:
