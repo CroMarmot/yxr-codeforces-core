@@ -39,7 +39,7 @@ dev = [
 ]
 
 doc = [
-  "sphinx ~= 5.3",
+  "sphinx",
   "furo",
   "myst-parser",
 ]

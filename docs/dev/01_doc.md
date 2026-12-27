@@ -1,5 +1,7 @@
 # Doc
 
+English docs live in `docs/`, Chinese docs live in `docs/zh/`. Use the language switch at the top of the sidebar to switch between them.
+
 auto generate from code
 
 ```bash

@@ -23,3 +23,5 @@ python3.8+ ([typing.Protocol](https://docs.python.org/3/library/typing.html#typi
 [User](https://cromarmot.github.io/yxr-codeforces-core/user/index.html)
 
 [Developer](https://cromarmot.github.io/yxr-codeforces-core/dev/index.html)
+
+[中文文档](https://cromarmot.github.io/yxr-codeforces-core/zh/index.html)

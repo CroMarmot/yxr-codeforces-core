@@ -19,16 +19,16 @@ Lib in use
 
 - requests_ for simulation of the request
 
-- BeatufulSoup4_ and ``lxml`` for parse html
+- BeautifulSoup4_ and ``lxml`` for parse html
 
 - yapf_ for code linting
 
-- ``dataclasses`` and ``dataclasses-json`` for transform between class and dict
+- ``pydantic`` for data models and transform between class and dict
 
 - ``Sphinx`` for automatically generate documentation
 
 
-.. _BeatufulSoup4: https://beautiful-soup-4.readthedocs.io/
+.. _BeautifulSoup4: https://beautiful-soup-4.readthedocs.io/
 
 .. _yapf: https://github.com/google/yapf
 
