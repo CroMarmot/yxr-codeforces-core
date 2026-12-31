@@ -18,7 +18,7 @@ Menu
 Lib in use
 ----------
 
-- requests_ for simulation of the request
+- aiohttp_ for async HTTP requests
 
 - BeautifulSoup4_ and ``lxml`` for parse html
 
@@ -31,6 +31,6 @@ Lib in use
 
 .. _BeautifulSoup4: https://beautiful-soup-4.readthedocs.io/
 
-.. _ruff: https://docs.astral.sh/ruff/
+.. _aiohttp: https://docs.aiohttp.org/
 
-.. _requests: https://requests.readthedocs.io/en/latest/
+.. _ruff: https://docs.astral.sh/ruff/
