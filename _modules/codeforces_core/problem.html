@@ -251,9 +251,9 @@
         <article role="main" id="furo-main-content">
           <h1>Source code for codeforces_core.problem</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bs4</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeautifulSoup</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">bs4</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bs4</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeautifulSoup</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
@@ -276,8 +276,8 @@
   <span class="n">time_limit_seconds</span><span class="p">:</span> <span class="nb">str</span>
   <span class="n">memory_limit_mb</span><span class="p">:</span> <span class="nb">str</span>
   <span class="n">desc</span><span class="p">:</span> <span class="nb">str</span>
-  <span class="n">in_tc</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
-  <span class="n">out_tc</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+  <span class="n">in_tc</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+  <span class="n">out_tc</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
   <span class="n">note</span><span class="p">:</span> <span class="nb">str</span></div>
 
 
@@ -289,86 +289,97 @@
 <div class="viewcode-block" id="ParseProblemResult.Status">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.problem.ParseProblemResult.Status">[docs]</a>
   <span class="k">class</span><span class="w"> </span><span class="nc">Status</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
-    <span class="n">AC</span> <span class="o">=</span> <span class="s1">'AC'</span>
-    <span class="n">FAILED</span> <span class="o">=</span> <span class="s1">'FAILED'</span>
-    <span class="n">NOTVIS</span> <span class="o">=</span> <span class="s1">'NOTVIS'</span></div>
+    <span class="n">AC</span> <span class="o">=</span> <span class="s2">"AC"</span>
+    <span class="n">FAILED</span> <span class="o">=</span> <span class="s2">"FAILED"</span>
+    <span class="n">NOTVIS</span> <span class="o">=</span> <span class="s2">"NOTVIS"</span></div>
 
 
   <span class="n">status</span><span class="p">:</span> <span class="n">Status</span> <span class="o">=</span> <span class="n">Status</span><span class="o">.</span><span class="n">NOTVIS</span>
-  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">test_cases</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">TestCase</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
-  <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">oj</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">time_limit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">mem_limit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">html</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span></div>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">test_cases</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">TestCase</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+  <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">oj</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">time_limit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">mem_limit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">html</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span></div>
 
 
 
 <div class="viewcode-block" id="async_problem">
 <a class="viewcode-back" href="../../zh/user/01_examples.html#codeforces_core.problem.async_problem">[docs]</a>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_problem</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span> <span class="n">contest_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ParseProblemResult</span><span class="p">:</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_problem</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span> <span class="n">contest_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ParseProblemResult</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""</span>
-<span class="sd">    This method will use ``http`` to request ``/contest/&lt;contest_id&gt;/problems``, and parse to struct result</span>
+<span class="sd">  This method will use ``http`` to request ``/contest/&lt;contest_id&gt;/problems``, and parse to struct result</span>
 
-<span class="sd">    :param http: AioHttpHelperInterface </span>
-<span class="sd">    :param contest_id: contest id in url</span>
+<span class="sd">  :param http: AioHttpHelperInterface</span>
+<span class="sd">  :param contest_id: contest id in url</span>
 
-<span class="sd">    :returns: parsed structured result </span>
+<span class="sd">  :returns: parsed structured result</span>
 
-<span class="sd">    Examples:</span>
+<span class="sd">  Examples:</span>
 
-<span class="sd">    .. code-block::</span>
+<span class="sd">  .. code-block::</span>
 
-<span class="sd">        import asyncio</span>
-<span class="sd">        from codeforces_core.httphelper import HttpHelper</span>
-<span class="sd">        from codeforces_core.problem import async_problem</span>
+<span class="sd">      import asyncio</span>
+<span class="sd">      from codeforces_core.httphelper import HttpHelper</span>
+<span class="sd">      from codeforces_core.problem import async_problem</span>
 
-<span class="sd">        async def demo():</span>
-<span class="sd">          # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')</span>
-<span class="sd">          http = HttpHelper(token_path='', cookie_jar_path='')</span>
-<span class="sd">          await http.open_session()</span>
-<span class="sd">          # you can login before request</span>
-<span class="sd">          result = await async_problem(http=http, contest_id='1779', level='F')</span>
-<span class="sd">          print(result)</span>
-<span class="sd">          await http.close_session()</span>
+<span class="sd">      async def demo():</span>
+<span class="sd">        # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')</span>
+<span class="sd">        http = HttpHelper(token_path='', cookie_jar_path='')</span>
+<span class="sd">        await http.open_session()</span>
+<span class="sd">        # you can login before request</span>
+<span class="sd">        result = await async_problem(http=http, contest_id='1779', level='F')</span>
+<span class="sd">        print(result)</span>
+<span class="sd">        await http.close_session()</span>
 
-<span class="sd">        asyncio.run(demo())</span>
+<span class="sd">      asyncio.run(demo())</span>
+
 <span class="sd">  """</span>
-  <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_get</span><span class="p">(</span><span class="sa">f</span><span class="s1">'/contest/</span><span class="si">{</span><span class="n">contest_id</span><span class="si">}</span><span class="s1">/problem/</span><span class="si">{</span><span class="n">level</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+  <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/contest/</span><span class="si">{</span><span class="n">contest_id</span><span class="si">}</span><span class="s2">/problem/</span><span class="si">{</span><span class="n">level</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
   <span class="n">problem</span> <span class="o">=</span> <span class="n">ParseProblemResult</span><span class="p">(</span><span class="n">html</span><span class="o">=</span><span class="n">resp</span><span class="p">)</span>
-  <span class="n">soup</span> <span class="o">=</span> <span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s1">'lxml'</span><span class="p">)</span>
+  <span class="n">soup</span> <span class="o">=</span> <span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"lxml"</span><span class="p">)</span>
 
   <span class="c1"># TODO implememt soup_find function to assert type for mypy</span>
-  <span class="n">match_groups</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'div'</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s1">'class'</span><span class="p">:</span> <span class="s1">'title'</span><span class="p">})</span>
-  <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">match_groups</span><span class="p">,</span> <span class="n">bs4</span><span class="o">.</span><span class="n">Tag</span><span class="p">)</span>
+  <span class="n">match_groups</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"div"</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"class"</span><span class="p">:</span> <span class="s2">"title"</span><span class="p">})</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">match_groups</span><span class="p">,</span> <span class="n">bs4</span><span class="o">.</span><span class="n">Tag</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"problem title div not found"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
   <span class="n">problem</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">match_groups</span><span class="o">.</span><span class="n">string</span><span class="p">)[</span><span class="mi">2</span><span class="p">:]</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">" </span><span class="se">\r\n</span><span class="s2">"</span><span class="p">)</span>
 
-  <span class="n">match_groups</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'div'</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s1">'class'</span><span class="p">:</span> <span class="s1">'time-limit'</span><span class="p">})</span>
-  <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">match_groups</span><span class="p">,</span> <span class="n">bs4</span><span class="o">.</span><span class="n">Tag</span><span class="p">)</span>
+  <span class="n">match_groups</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"div"</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"class"</span><span class="p">:</span> <span class="s2">"time-limit"</span><span class="p">})</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">match_groups</span><span class="p">,</span> <span class="n">bs4</span><span class="o">.</span><span class="n">Tag</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"time-limit div not found"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
   <span class="n">problem</span><span class="o">.</span><span class="n">time_limit</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">match_groups</span><span class="o">.</span><span class="n">contents</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
 
-  <span class="n">match_groups</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'div'</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s1">'class'</span><span class="p">:</span> <span class="s1">'memory-limit'</span><span class="p">})</span>
-  <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">match_groups</span><span class="p">,</span> <span class="n">bs4</span><span class="o">.</span><span class="n">Tag</span><span class="p">)</span>
+  <span class="n">match_groups</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"div"</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"class"</span><span class="p">:</span> <span class="s2">"memory-limit"</span><span class="p">})</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">match_groups</span><span class="p">,</span> <span class="n">bs4</span><span class="o">.</span><span class="n">Tag</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"memory-limit div not found"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
   <span class="n">problem</span><span class="o">.</span><span class="n">mem_limit</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">match_groups</span><span class="o">.</span><span class="n">contents</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
 
-  <span class="n">match_groups</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'div'</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s1">'class'</span><span class="p">:</span> <span class="s1">'problem-statement'</span><span class="p">})</span>
+  <span class="n">match_groups</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"div"</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"class"</span><span class="p">:</span> <span class="s2">"problem-statement"</span><span class="p">})</span>
 
   <span class="n">problem</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="n">ParseProblemResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">NOTVIS</span>  <span class="c1"># TODO for show progress</span>
 
-  <span class="n">match_groups</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'div'</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s1">'class'</span><span class="p">:</span> <span class="s1">'sample-test'</span><span class="p">})</span>
-  <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">match_groups</span><span class="p">,</span> <span class="n">bs4</span><span class="o">.</span><span class="n">Tag</span><span class="p">)</span>
+  <span class="n">match_groups</span> <span class="o">=</span> <span class="n">soup</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"div"</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"class"</span><span class="p">:</span> <span class="s2">"sample-test"</span><span class="p">})</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">match_groups</span><span class="p">,</span> <span class="n">bs4</span><span class="o">.</span><span class="n">Tag</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"sample-test div not found"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
   <span class="n">problem</span><span class="o">.</span><span class="n">test_cases</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
   <span class="k">if</span> <span class="n">match_groups</span><span class="p">:</span>
-    <span class="n">test_case_inputs</span> <span class="o">=</span> <span class="n">match_groups</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'div'</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s1">'class'</span><span class="p">:</span> <span class="s1">'input'</span><span class="p">})</span>
-    <span class="n">test_case_outputs</span> <span class="o">=</span> <span class="n">match_groups</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'div'</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s1">'class'</span><span class="p">:</span> <span class="s1">'output'</span><span class="p">})</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">test_case_inputs</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_case_outputs</span><span class="p">))</span>  <span class="c1"># may not? in April fool contest</span>
+    <span class="n">test_case_inputs</span> <span class="o">=</span> <span class="n">match_groups</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"div"</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"class"</span><span class="p">:</span> <span class="s2">"input"</span><span class="p">})</span>
+    <span class="n">test_case_outputs</span> <span class="o">=</span> <span class="n">match_groups</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"div"</span><span class="p">,</span> <span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s2">"class"</span><span class="p">:</span> <span class="s2">"output"</span><span class="p">})</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_case_inputs</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">test_case_outputs</span><span class="p">):</span>  <span class="c1"># may not? in April fool contest</span>
+      <span class="n">msg</span> <span class="o">=</span> <span class="s2">"input/output test case count mismatch"</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">test_case_inputs</span><span class="p">)):</span>
-      <span class="n">t_in</span> <span class="o">=</span> <span class="n">test_case_inputs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'pre'</span><span class="p">)</span><span class="o">.</span><span class="n">get_text</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">" </span><span class="se">\r\n</span><span class="s2">"</span><span class="p">)</span>
-      <span class="n">t_out</span> <span class="o">=</span> <span class="n">test_case_outputs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">'pre'</span><span class="p">)</span><span class="o">.</span><span class="n">get_text</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">" </span><span class="se">\r\n</span><span class="s2">"</span><span class="p">)</span>
+      <span class="n">t_in</span> <span class="o">=</span> <span class="n">test_case_inputs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"pre"</span><span class="p">)</span><span class="o">.</span><span class="n">get_text</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">" </span><span class="se">\r\n</span><span class="s2">"</span><span class="p">)</span>
+      <span class="n">t_out</span> <span class="o">=</span> <span class="n">test_case_outputs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"pre"</span><span class="p">)</span><span class="o">.</span><span class="n">get_text</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">" </span><span class="se">\r\n</span><span class="s2">"</span><span class="p">)</span>
       <span class="n">problem</span><span class="o">.</span><span class="n">test_cases</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">TestCase</span><span class="p">(</span><span class="n">in_data</span><span class="o">=</span><span class="n">t_in</span><span class="p">,</span> <span class="n">out_data</span><span class="o">=</span><span class="n">t_out</span><span class="p">))</span>
 
   <span class="k">return</span> <span class="n">problem</span></div>

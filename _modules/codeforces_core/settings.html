@@ -252,8 +252,9 @@
           <h1>Source code for codeforces_core.settings</h1><div class="highlight"><pre>
 <span></span><span class="c1"># POST</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">CF_HOST</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.kwargs</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_common_kwargs</span>
@@ -283,51 +284,54 @@
 <span class="c1"># `|` in python3.10</span>
 <div class="viewcode-block" id="async_settings_rank">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.settings.async_settings_rank">[docs]</a>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_settings_rank</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span> <span class="n">rank</span><span class="p">:</span> <span class="n">RankEnum</span><span class="p">,</span> <span class="n">password</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_settings_rank</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span>
+                              <span class="n">rank</span><span class="p">:</span> <span class="n">RankEnum</span><span class="p">,</span>
+                              <span class="n">password</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+                              <span class="o">**</span><span class="n">kw</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""</span>
-<span class="sd">    every new year, you can change your rank with magic</span>
+<span class="sd">  Every new year, you can change your rank with magic</span>
 
-<span class="sd">    :param rank: RankEnum </span>
-<span class="sd">    :param password: Codeforces password</span>
+<span class="sd">  :param rank: RankEnum</span>
+<span class="sd">  :param password: Codeforces password</span>
 
-<span class="sd">    :returns: if it is successful post</span>
+<span class="sd">  :returns: if it is successful post</span>
 
-<span class="sd">    Examples:</span>
+<span class="sd">  Examples:</span>
 
-<span class="sd">    .. code-block::</span>
+<span class="sd">  .. code-block::</span>
 
-<span class="sd">        import asyncio</span>
-<span class="sd">        from codeforces_core.account import async_login </span>
-<span class="sd">        from codeforces_core.settings import RankEnum, async_settings_rank</span>
-<span class="sd">        from codeforces_core.httphelper import HttpHelper</span>
+<span class="sd">      import asyncio</span>
+<span class="sd">      from codeforces_core.account import async_login</span>
+<span class="sd">      from codeforces_core.settings import RankEnum, async_settings_rank</span>
+<span class="sd">      from codeforces_core.httphelper import HttpHelper</span>
 
-<span class="sd">        async def demo():</span>
-<span class="sd">          # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')</span>
-<span class="sd">          http = HttpHelper(token_path='', cookie_jar_path='')</span>
-<span class="sd">          await http.open_session()</span>
-<span class="sd">          password = '&lt;password&gt;'</span>
-<span class="sd">          result = await async_login(http=http, handle='&lt;handle&gt;', password=password)</span>
-<span class="sd">          assert(result.success)</span>
-<span class="sd">          html_data = await async_settings_rank(http=http,rank=RankEnum.NEWBIE,password=password)</span>
-<span class="sd">          print(html_data)</span>
-<span class="sd">          await http.close_session()</span>
+<span class="sd">      async def demo():</span>
+<span class="sd">        # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')</span>
+<span class="sd">        http = HttpHelper(token_path='', cookie_jar_path='')</span>
+<span class="sd">        await http.open_session()</span>
+<span class="sd">        password = '&lt;password&gt;'</span>
+<span class="sd">        result = await async_login(http=http, handle='&lt;handle&gt;', password=password)</span>
+<span class="sd">        assert(result.success)</span>
+<span class="sd">        html_data = await async_settings_rank(http=http,rank=RankEnum.NEWBIE,password=password)</span>
+<span class="sd">        print(html_data)</span>
+<span class="sd">        await http.close_session()</span>
 
-<span class="sd">        asyncio.run(demo())</span>
-<span class="sd">    """</span>
+<span class="sd">      asyncio.run(demo())</span>
+
+<span class="sd">  """</span>
   <span class="c1"># TODO fix cloudflare 403</span>
   <span class="k">raise</span> <span class="ne">NotImplementedError</span>
   <span class="n">logger</span> <span class="o">=</span> <span class="n">extract_common_kwargs</span><span class="p">(</span><span class="o">**</span><span class="n">kw</span><span class="p">)</span><span class="o">.</span><span class="n">logger</span>
   <span class="n">tokens</span> <span class="o">=</span> <span class="n">http</span><span class="o">.</span><span class="n">get_tokens</span><span class="p">()</span>
-  <span class="n">_39ce7</span> <span class="o">=</span> <span class="n">http</span><span class="o">.</span><span class="n">get_cookie</span><span class="p">(</span><span class="n">CF_HOST</span><span class="p">,</span> <span class="s1">'39ce7'</span><span class="p">)</span>
+  <span class="n">_39ce7</span> <span class="o">=</span> <span class="n">http</span><span class="o">.</span><span class="n">get_cookie</span><span class="p">(</span><span class="n">CF_HOST</span><span class="p">,</span> <span class="s2">"39ce7"</span><span class="p">)</span>
   <span class="n">_tta</span> <span class="o">=</span> <span class="n">calc_tta</span><span class="p">(</span><span class="n">_39ce7</span><span class="p">)</span>
   <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
-      <span class="s2">"csrf_token"</span><span class="p">:</span> <span class="n">tokens</span><span class="p">[</span><span class="s1">'csrf'</span><span class="p">],</span>
+      <span class="s2">"csrf_token"</span><span class="p">:</span> <span class="n">tokens</span><span class="p">[</span><span class="s2">"csrf"</span><span class="p">],</span>
       <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"change"</span><span class="p">,</span>
       <span class="s2">"password"</span><span class="p">:</span> <span class="n">password</span><span class="p">,</span>
       <span class="s2">"rank"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">rank</span><span class="p">),</span>
       <span class="s2">"_tta"</span><span class="p">:</span> <span class="n">_tta</span><span class="p">,</span>
   <span class="p">}</span>
-  <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
   <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
   <span class="c1"># cloudflare?</span>
   <span class="k">try</span><span class="p">:</span>

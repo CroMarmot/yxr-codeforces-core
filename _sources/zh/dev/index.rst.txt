@@ -21,7 +21,7 @@
 
 - BeautifulSoup4_ 和 ``lxml`` 用于解析 HTML
 
-- yapf_ 用于代码格式化
+- ruff_ 用于代码检查与格式化
 
 - ``pydantic`` 用于模型定义与数据转换
 
@@ -30,6 +30,6 @@
 
 .. _BeautifulSoup4: https://beautiful-soup-4.readthedocs.io/
 
-.. _yapf: https://github.com/google/yapf
+.. _ruff: https://docs.astral.sh/ruff/
 
 .. _requests: https://requests.readthedocs.io/en/latest/

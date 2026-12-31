@@ -6,7 +6,7 @@
 Welcome to yxr-codeforces-core's documentation!
 ===============================================
 
-some python3.10+ codeforces api
+some python3.11+ codeforces api
 
 .. toctree::
    :maxdepth: 2

@@ -250,8 +250,9 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for codeforces_core.websocket</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">time</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">AsyncIterator</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span><span class="p">,</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.account</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_channel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
@@ -262,7 +263,7 @@
 <span class="c1"># return (end watch?, transform result)</span>
 <div class="viewcode-block" id="display_ws">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.websocket.display_ws">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">display_ws</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">display_ws</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">object</span><span class="p">]:</span>
   <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
   <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="n">result</span></div>
 
@@ -322,27 +323,31 @@
 <span class="c1"># 这两个可以监听 题目测试时 的通过 百分比 变化</span>
 <div class="viewcode-block" id="create_contest_ws_task_yield">
 <a class="viewcode-back" href="../../zh/user/01_examples.html#codeforces_core.websocket.create_contest_ws_task_yield">[docs]</a>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_contest_ws_task_yield</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span> <span class="n">contest_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-                                       <span class="n">ws_handler</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span>
-                                       <span class="o">**</span><span class="n">kw</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SubmissionWSResult</span><span class="p">]:</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_contest_ws_task_yield</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span>
+                                       <span class="n">contest_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+                                       <span class="n">ws_handler</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span>
+                                       <span class="o">**</span><span class="n">kw</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SubmissionWSResult</span><span class="p">]:</span>
 <span class="w">  </span><span class="sd">"""</span>
-<span class="sd">    This method will use ``http`` to create contest specific websocket, and ``ws_handler`` to handle each ws message</span>
+<span class="sd">  This method will use ``http`` to create contest specific websocket, and ``ws_handler`` to handle each ws message</span>
 
-<span class="sd">    :param http: AioHttpHelperInterface</span>
-<span class="sd">    :param contest_id: contest id in the url</span>
-<span class="sd">    :param ws_handler: function to handler messages</span>
+<span class="sd">  :param http: AioHttpHelperInterface</span>
+<span class="sd">  :param contest_id: contest id in the url</span>
+<span class="sd">  :param ws_handler: function to handler messages</span>
 
-<span class="sd">    :returns: the task which run ws</span>
+<span class="sd">  :returns: the task which run ws</span>
 
-<span class="sd">    Examples:</span>
-
+<span class="sd">  Examples:</span>
 <span class="sd">    See docstring of :py:func:`codeforces_core.submit.async_submit()`</span>
+
 <span class="sd">  """</span>
   <span class="n">logger</span> <span class="o">=</span> <span class="n">extract_common_kwargs</span><span class="p">(</span><span class="o">**</span><span class="n">kw</span><span class="p">)</span><span class="o">.</span><span class="n">logger</span>
   <span class="n">epoch</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="p">()</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)</span>  <span class="c1"># s -&gt; ms</span>
   <span class="n">html_data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/contest/</span><span class="si">{</span><span class="n">contest_id</span><span class="si">}</span><span class="s2">/my"</span><span class="p">)</span>
   <span class="n">cc</span><span class="p">,</span> <span class="n">pc</span> <span class="o">=</span> <span class="n">extract_channel</span><span class="p">(</span><span class="n">html_data</span><span class="p">,</span> <span class="n">logger</span><span class="p">)[</span><span class="mi">2</span><span class="p">:</span><span class="mi">4</span><span class="p">]</span>
-  <span class="k">assert</span> <span class="n">cc</span> <span class="ow">and</span> <span class="n">pc</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">cc</span> <span class="ow">and</span> <span class="n">pc</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"failed to extract channel for websocket"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
   <span class="n">ws_url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"wss://pubsub.codeforces.com/ws/s_</span><span class="si">{</span><span class="n">pc</span><span class="si">}</span><span class="s2">/s_</span><span class="si">{</span><span class="n">cc</span><span class="si">}</span><span class="s2">?_=</span><span class="si">{</span><span class="n">epoch</span><span class="si">}</span><span class="s2">&amp;tag=&amp;time=&amp;eventid="</span>
   <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pc = </span><span class="si">{</span><span class="n">pc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># 似乎只会包含自己的</span>
   <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cc = </span><span class="si">{</span><span class="n">cc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># 似乎和场次有关, 可能包含别人的?</span>

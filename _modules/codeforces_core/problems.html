@@ -250,9 +250,10 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for codeforces_core.problems</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">cast</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">cast</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">lxml</span><span class="w"> </span><span class="kn">import</span> <span class="n">html</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lxml.etree</span><span class="w"> </span><span class="kn">import</span> <span class="n">_Element</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
@@ -262,25 +263,26 @@
 
 <div class="viewcode-block" id="extract_testcases">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.problems.extract_testcases">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">extract_testcases</span><span class="p">(</span><span class="n">tags</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_testcases</span><span class="p">(</span><span class="n">tags</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Element</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
   <span class="n">ret</span> <span class="o">=</span> <span class="p">[]</span>
   <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">tags</span><span class="p">:</span>
     <span class="n">pop_element</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="title"]'</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
-    <span class="n">divs</span> <span class="o">=</span> <span class="n">i</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class]'</span><span class="p">)</span>
+    <span class="n">divs</span> <span class="o">=</span> <span class="n">i</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s2">".//div[@class]"</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">divs</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
       <span class="n">ret</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">t</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">i</span><span class="o">.</span><span class="n">itertext</span><span class="p">()]))</span>
     <span class="k">else</span><span class="p">:</span>
-      <span class="n">l</span> <span class="o">=</span> <span class="s1">''</span>
-      <span class="n">prev</span> <span class="o">=</span> <span class="n">divs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'class'</span><span class="p">)</span>
+      <span class="n">l</span> <span class="o">=</span> <span class="s2">""</span>
+      <span class="n">prev</span> <span class="o">=</span> <span class="n">divs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"class"</span><span class="p">)</span>
       <span class="n">lines</span> <span class="o">=</span> <span class="p">[]</span>
       <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">divs</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'class'</span><span class="p">)</span> <span class="o">==</span> <span class="n">prev</span><span class="p">:</span>
-          <span class="n">l</span> <span class="o">+=</span> <span class="n">d</span><span class="o">.</span><span class="n">text</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"class"</span><span class="p">)</span> <span class="o">==</span> <span class="n">prev</span><span class="p">:</span>
+          <span class="n">l</span> <span class="o">+=</span> <span class="n">d</span><span class="o">.</span><span class="n">text</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
         <span class="k">else</span><span class="p">:</span>
           <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">l</span><span class="p">)</span>
-          <span class="n">prev</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'class'</span><span class="p">)</span>
-          <span class="n">l</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">text</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span>
-      <span class="k">if</span> <span class="n">l</span><span class="p">:</span> <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">l</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+          <span class="n">prev</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"class"</span><span class="p">)</span>
+          <span class="n">l</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">text</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+      <span class="k">if</span> <span class="n">l</span><span class="p">:</span>
+        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">l</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
       <span class="n">ret</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">))</span>
   <span class="k">return</span> <span class="n">ret</span></div>
 
@@ -303,63 +305,64 @@
   <span class="n">time_limit_seconds</span><span class="p">:</span> <span class="nb">str</span>
   <span class="n">memory_limit_mb</span><span class="p">:</span> <span class="nb">str</span>
   <span class="n">desc</span><span class="p">:</span> <span class="nb">str</span>
-  <span class="n">in_tc</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
-  <span class="n">out_tc</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+  <span class="n">in_tc</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+  <span class="n">out_tc</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
   <span class="n">note</span><span class="p">:</span> <span class="nb">str</span></div>
 
 
 
 <div class="viewcode-block" id="async_problems">
 <a class="viewcode-back" href="../../zh/user/01_examples.html#codeforces_core.problems.async_problems">[docs]</a>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_problems</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span> <span class="n">contest_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">ProblemInfo</span><span class="p">]:</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_problems</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span> <span class="n">contest_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ProblemInfo</span><span class="p">]:</span>
 <span class="w">  </span><span class="sd">"""</span>
-<span class="sd">    This method will use ``http`` to request ``/contest/&lt;contest_id&gt;/problems``, and parse to struct result</span>
+<span class="sd">  This method will use ``http`` to request ``/contest/&lt;contest_id&gt;/problems``, and parse to struct result</span>
 
-<span class="sd">    :param http: AioHttpHelperInterface </span>
-<span class="sd">    :param contest_id: contest id in url</span>
+<span class="sd">  :param http: AioHttpHelperInterface</span>
+<span class="sd">  :param contest_id: contest id in url</span>
 
-<span class="sd">    :returns: parsed structured result </span>
+<span class="sd">  :returns: parsed structured result</span>
 
-<span class="sd">    Examples:</span>
+<span class="sd">  Examples:</span>
 
-<span class="sd">    .. code-block::</span>
+<span class="sd">  .. code-block::</span>
 
-<span class="sd">        import asyncio</span>
-<span class="sd">        from codeforces_core.httphelper import HttpHelper</span>
-<span class="sd">        from codeforces_core.problems import async_problems</span>
+<span class="sd">      import asyncio</span>
+<span class="sd">      from codeforces_core.httphelper import HttpHelper</span>
+<span class="sd">      from codeforces_core.problems import async_problems</span>
 
-<span class="sd">        async def demo():</span>
-<span class="sd">          # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')</span>
-<span class="sd">          http = HttpHelper(token_path='', cookie_jar_path='')</span>
-<span class="sd">          await http.open_session()</span>
-<span class="sd">          # you can login before request</span>
-<span class="sd">          result = await async_problems(http=http, contest_id='1779')</span>
-<span class="sd">          print(len(result))</span>
-<span class="sd">          print(result[0])</span>
-<span class="sd">          await http.close_session()</span>
+<span class="sd">      async def demo():</span>
+<span class="sd">        # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')</span>
+<span class="sd">        http = HttpHelper(token_path='', cookie_jar_path='')</span>
+<span class="sd">        await http.open_session()</span>
+<span class="sd">        # you can login before request</span>
+<span class="sd">        result = await async_problems(http=http, contest_id='1779')</span>
+<span class="sd">        print(len(result))</span>
+<span class="sd">        print(result[0])</span>
+<span class="sd">        await http.close_session()</span>
 
-<span class="sd">        asyncio.run(demo())</span>
+<span class="sd">      asyncio.run(demo())</span>
+
 <span class="sd">  """</span>
   <span class="n">logger</span> <span class="o">=</span> <span class="n">extract_common_kwargs</span><span class="p">(</span><span class="o">**</span><span class="n">kw</span><span class="p">)</span><span class="o">.</span><span class="n">logger</span>
-  <span class="n">url</span> <span class="o">=</span> <span class="s2">"/contest/</span><span class="si">{}</span><span class="s2">/problems"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">contest_id</span><span class="p">)</span>
+  <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"/contest/</span><span class="si">{</span><span class="n">contest_id</span><span class="si">}</span><span class="s2">/problems"</span>
   <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_get</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
   <span class="n">doc</span> <span class="o">=</span> <span class="n">html</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">resp</span><span class="p">)</span>
-  <span class="n">probs</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">List</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">doc</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="problemindexholder"]'</span><span class="p">))</span>
+  <span class="n">probs</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"list[Any]"</span><span class="p">,</span> <span class="n">doc</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="problemindexholder"]'</span><span class="p">))</span>
 
-  <span class="n">ret</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">ProblemInfo</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+  <span class="n">ret</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ProblemInfo</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
   <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">probs</span><span class="p">:</span>
     <span class="k">try</span><span class="p">:</span>
       <span class="c1"># if alert: alert = alert[0].text</span>
-      <span class="n">level</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'problemindex'</span><span class="p">)</span>
+      <span class="n">level</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"problemindex"</span><span class="p">)</span>
       <span class="n">typo</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="ttypography"]'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
       <span class="n">title</span> <span class="o">=</span> <span class="n">pop_element</span><span class="p">(</span><span class="n">typo</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="title"]'</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
       <span class="n">time_limit</span> <span class="o">=</span> <span class="n">typo</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="time-limit"]'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-      <span class="n">time_limit</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">time_limit</span><span class="o">.</span><span class="n">itertext</span><span class="p">()][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+      <span class="n">time_limit</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">time_limit</span><span class="o">.</span><span class="n">itertext</span><span class="p">()][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" "</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
       <span class="n">memory_limit</span> <span class="o">=</span> <span class="n">typo</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="memory-limit"]'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-      <span class="n">memory_limit</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">memory_limit</span><span class="o">.</span><span class="n">itertext</span><span class="p">()][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-      <span class="n">desc</span> <span class="o">=</span> <span class="n">typo</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[not(@class)]'</span><span class="p">)</span>
+      <span class="n">memory_limit</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">memory_limit</span><span class="o">.</span><span class="n">itertext</span><span class="p">()][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" "</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+      <span class="n">desc</span> <span class="o">=</span> <span class="n">typo</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s2">".//div[not(@class)]"</span><span class="p">)</span>
       <span class="k">if</span> <span class="n">desc</span><span class="p">:</span>
-        <span class="n">desc</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">desc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">itertext</span><span class="p">()])</span>
+        <span class="n">desc</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">desc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">itertext</span><span class="p">()])</span>
       <span class="k">else</span><span class="p">:</span>
         <span class="n">desc</span> <span class="o">=</span> <span class="s2">""</span>
 
@@ -368,13 +371,13 @@
 
       <span class="n">in_spec</span> <span class="o">=</span> <span class="n">typo</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="input-specification"]'</span><span class="p">)</span>
       <span class="k">if</span> <span class="n">in_spec</span><span class="p">:</span>
-        <span class="n">in_spec</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">in_spec</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">itertext</span><span class="p">()])</span>
+        <span class="n">in_spec</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">in_spec</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">itertext</span><span class="p">()])</span>
       <span class="k">else</span><span class="p">:</span>
         <span class="n">in_spec</span> <span class="o">=</span> <span class="s2">""</span>
 
       <span class="n">out_spec</span> <span class="o">=</span> <span class="n">typo</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="output-specification"]'</span><span class="p">)</span>
       <span class="k">if</span> <span class="n">out_spec</span><span class="p">:</span>
-        <span class="n">out_spec</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">out_spec</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">itertext</span><span class="p">()])</span>
+        <span class="n">out_spec</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">out_spec</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">itertext</span><span class="p">()])</span>
       <span class="k">else</span><span class="p">:</span>
         <span class="n">out_spec</span> <span class="o">=</span> <span class="s2">""</span>
 
@@ -382,7 +385,7 @@
       <span class="n">out_tc</span> <span class="o">=</span> <span class="n">extract_testcases</span><span class="p">(</span><span class="n">typo</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="output"]'</span><span class="p">))</span>
       <span class="n">note</span> <span class="o">=</span> <span class="n">typo</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//div[@class="note"]'</span><span class="p">)</span>
       <span class="k">if</span> <span class="n">note</span><span class="p">:</span>
-        <span class="n">note</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">note</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">itertext</span><span class="p">()])</span>
+        <span class="n">note</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">note</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">itertext</span><span class="p">()])</span>
       <span class="n">ret</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
           <span class="n">ProblemInfo</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
                       <span class="n">level</span><span class="o">=</span><span class="n">level</span><span class="p">,</span>

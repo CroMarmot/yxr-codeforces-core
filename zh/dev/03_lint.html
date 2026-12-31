@@ -252,7 +252,8 @@
           <section id="id1">
 <h1>代码检查<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h1>
 <p>自动格式化</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>yapf<span class="w"> </span>--in-place<span class="w"> </span>--recursive<span class="w"> </span>codeforces_core<span class="w"> </span>tests
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ruff<span class="w"> </span>format<span class="w"> </span>codeforces_core<span class="w"> </span>tests
+ruff<span class="w"> </span>check<span class="w"> </span>--fix<span class="w"> </span>codeforces_core<span class="w"> </span>tests
 </pre></div>
 </div>
 </section>

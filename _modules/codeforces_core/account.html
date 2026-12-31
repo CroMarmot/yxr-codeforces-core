@@ -250,31 +250,32 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for codeforces_core.account</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">choice</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">lxml</span><span class="w"> </span><span class="kn">import</span> <span class="n">html</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lxml.html</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlElement</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">CF_HOST</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.kwargs</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_common_kwargs</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_tta</span><span class="p">,</span> <span class="n">typedxpath</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
 
 <span class="n">default_login_url</span> <span class="o">=</span> <span class="s2">"/enter?back=</span><span class="si">%2F</span><span class="s2">"</span>
+<span class="n">CSRF_TOKEN_LENGTH</span> <span class="o">=</span> <span class="mi">32</span>
 
 
 <div class="viewcode-block" id="LoginResult">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.account.LoginResult">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LoginResult</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-  <span class="n">html</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">csrf</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">ftaa</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">bfaa</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">uc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>  <span class="c1"># user channel ?</span>
-  <span class="n">usmc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
+  <span class="n">html</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">csrf</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">ftaa</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">bfaa</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">uc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>  <span class="c1"># user channel ?</span>
+  <span class="n">usmc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
   <span class="c1"># cc: str = ''  # contest channel? TODO remove, 这个和 contest相关, 不应该和login在一起</span>
   <span class="c1"># pc: str = ''  # remove same reason</span>
   <span class="n">success</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span></div>
@@ -300,22 +301,24 @@
 
 <div class="viewcode-block" id="async_fetch_logged_in">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.account.async_fetch_logged_in">[docs]</a>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_fetch_logged_in</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span> <span class="n">login_url</span><span class="o">=</span><span class="n">default_login_url</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_fetch_logged_in</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span>
+                                <span class="n">login_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">default_login_url</span><span class="p">,</span>
+                                <span class="o">**</span><span class="n">kw</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">  </span><span class="sd">"""</span>
-<span class="sd">    auto update token </span>
-<span class="sd">    return bool(is_logged_in), html_data</span>
+<span class="sd">  Auto update token</span>
+<span class="sd">  return bool(is_logged_in), html_data</span>
 <span class="sd">  """</span>
   <span class="n">logger</span> <span class="o">=</span> <span class="n">extract_common_kwargs</span><span class="p">(</span><span class="o">**</span><span class="n">kw</span><span class="p">)</span><span class="o">.</span><span class="n">logger</span>
 
   <span class="n">html_data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_get</span><span class="p">(</span><span class="n">login_url</span><span class="p">)</span>
   <span class="k">if</span> <span class="ow">not</span> <span class="n">html_data</span><span class="p">:</span>
-    <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">''</span>
+    <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">""</span>
   <span class="n">uc</span><span class="p">,</span> <span class="n">usmc</span><span class="p">,</span> <span class="n">cc</span><span class="p">,</span> <span class="n">pc</span><span class="p">,</span> <span class="n">csrf_token</span><span class="p">,</span> <span class="n">ftaa</span><span class="p">,</span> <span class="n">bfaa</span> <span class="o">=</span> <span class="n">extract_channel</span><span class="p">(</span><span class="n">html_data</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="n">logger</span><span class="p">)</span>
 
   <span class="k">if</span> <span class="n">is_user_logged_in</span><span class="p">(</span><span class="n">html_data</span><span class="o">=</span><span class="n">html_data</span><span class="p">):</span>
     <span class="n">http</span><span class="o">.</span><span class="n">update_tokens</span><span class="p">(</span><span class="n">csrf</span><span class="o">=</span><span class="n">csrf_token</span><span class="p">,</span> <span class="n">ftaa</span><span class="o">=</span><span class="n">ftaa</span><span class="p">,</span> <span class="n">bfaa</span><span class="o">=</span><span class="n">bfaa</span><span class="p">,</span> <span class="n">uc</span><span class="o">=</span><span class="n">uc</span><span class="p">,</span> <span class="n">usmc</span><span class="o">=</span><span class="n">usmc</span><span class="p">)</span>
     <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="n">html_data</span>
-  <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">''</span></div>
+  <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">""</span></div>
 
 
 
@@ -323,33 +326,37 @@
 <div class="viewcode-block" id="extract_channel">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.account.extract_channel">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">extract_channel</span><span class="p">(</span><span class="n">html_data</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-                    <span class="n">logger</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">logging</span><span class="o">.</span><span class="n">Logger</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+                    <span class="n">logger</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
   <span class="k">if</span> <span class="ow">not</span> <span class="n">html_data</span><span class="p">:</span>
-    <span class="k">return</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">''</span>
+    <span class="k">return</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span>
   <span class="n">doc</span> <span class="o">=</span> <span class="n">html</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">html_data</span><span class="p">)</span>
 
   <span class="k">def</span><span class="w"> </span><span class="nf">xpath_content</span><span class="p">(</span><span class="n">el</span><span class="p">:</span> <span class="n">HtmlElement</span><span class="p">,</span> <span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">try</span><span class="p">:</span>
       <span class="n">l</span> <span class="o">=</span> <span class="n">typedxpath</span><span class="p">(</span><span class="n">el</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
-      <span class="k">return</span> <span class="n">l</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'content'</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s1">''</span>
+      <span class="k">return</span> <span class="n">l</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">""</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-      <span class="k">if</span> <span class="n">logger</span><span class="p">:</span> <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
-      <span class="k">return</span> <span class="s1">''</span>
+      <span class="k">if</span> <span class="n">logger</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+      <span class="k">return</span> <span class="s2">""</span>
 
   <span class="n">uc</span> <span class="o">=</span> <span class="n">xpath_content</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s1">'.//meta[@name="uc"]'</span><span class="p">)</span>
   <span class="n">usmc</span> <span class="o">=</span> <span class="n">xpath_content</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s1">'.//meta[@name="usmc"]'</span><span class="p">)</span>
   <span class="n">cc</span> <span class="o">=</span> <span class="n">xpath_content</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s1">'.//meta[@name="cc"]'</span><span class="p">)</span>
   <span class="n">pc</span> <span class="o">=</span> <span class="n">xpath_content</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s1">'.//meta[@name="pc"]'</span><span class="p">)</span>
   <span class="k">try</span><span class="p">:</span>
-    <span class="n">csrf_token</span> <span class="o">=</span> <span class="n">typedxpath</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s1">'.//span[@class="csrf-token"]'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'data-csrf'</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">csrf_token</span><span class="p">)</span> <span class="o">==</span> <span class="mi">32</span><span class="p">,</span> <span class="s2">"Invalid CSRF token"</span>
+    <span class="n">csrf_token</span> <span class="o">=</span> <span class="n">typedxpath</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s1">'.//span[@class="csrf-token"]'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data-csrf"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">csrf_token</span><span class="p">)</span> <span class="o">!=</span> <span class="n">CSRF_TOKEN_LENGTH</span><span class="p">:</span>
+      <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Invalid CSRF token"</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
   <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="c1"># 部分页面（如异常页/检查页）没有 csrf-token，属于正常情况，不输出异常栈</span>
-    <span class="k">if</span> <span class="n">logger</span><span class="p">:</span> <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'extract_channel: csrf-token not found: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="n">csrf_token</span> <span class="o">=</span> <span class="s1">''</span>
-  <span class="n">ftaa</span> <span class="o">=</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">choice</span><span class="p">(</span><span class="s1">'abcdefghijklmnopqrstuvwxyz0123456789'</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">18</span><span class="p">)])</span>
+    <span class="k">if</span> <span class="n">logger</span><span class="p">:</span>
+      <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"extract_channel: csrf-token not found: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">csrf_token</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="n">ftaa</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">choice</span><span class="p">(</span><span class="s2">"abcdefghijklmnopqrstuvwxyz0123456789"</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">18</span><span class="p">)])</span>
   <span class="c1"># bfaa : Fingerprint2.x64hash128</span>
-  <span class="n">bfaa</span> <span class="o">=</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">choice</span><span class="p">(</span><span class="s1">'0123456789abcdef'</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">32</span><span class="p">)])</span>
+  <span class="n">bfaa</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">choice</span><span class="p">(</span><span class="s2">"0123456789abcdef"</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">32</span><span class="p">)])</span>
   <span class="k">return</span> <span class="n">uc</span><span class="p">,</span> <span class="n">usmc</span><span class="p">,</span> <span class="n">cc</span><span class="p">,</span> <span class="n">pc</span><span class="p">,</span> <span class="n">csrf_token</span><span class="p">,</span> <span class="n">ftaa</span><span class="p">,</span> <span class="n">bfaa</span></div>
 
 
@@ -360,37 +367,38 @@
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_login</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span>
                       <span class="n">handle</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
                       <span class="n">password</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-                      <span class="n">login_url</span><span class="o">=</span><span class="n">default_login_url</span><span class="p">,</span>
-                      <span class="o">**</span><span class="n">kw</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LoginResult</span><span class="p">:</span>
+                      <span class="n">login_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">default_login_url</span><span class="p">,</span>
+                      <span class="o">**</span><span class="n">kw</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LoginResult</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""</span>
-<span class="sd">    This method will use ``http`` for login request, and  :py:func:`is_user_logged_in()` for login check</span>
+<span class="sd">  This method will use ``http`` for login request, and  :py:func:`is_user_logged_in()` for login check</span>
 
-<span class="sd">    :param handle: Codeforces handle</span>
-<span class="sd">    :param password: Codeforces password</span>
+<span class="sd">  :param handle: Codeforces handle</span>
+<span class="sd">  :param password: Codeforces password</span>
 
-<span class="sd">    :returns: if it is successful post and logged</span>
+<span class="sd">  :returns: if it is successful post and logged</span>
 
-<span class="sd">    Examples:</span>
+<span class="sd">  Examples:</span>
 
-<span class="sd">    .. code-block::</span>
+<span class="sd">  .. code-block::</span>
 
-<span class="sd">        import asyncio</span>
-<span class="sd">        from codeforces_core.account import async_login, is_user_logged_in</span>
-<span class="sd">        from codeforces_core.httphelper import HttpHelper</span>
+<span class="sd">      import asyncio</span>
+<span class="sd">      from codeforces_core.account import async_login, is_user_logged_in</span>
+<span class="sd">      from codeforces_core.httphelper import HttpHelper</span>
 
-<span class="sd">        async def demo():</span>
-<span class="sd">          # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')</span>
-<span class="sd">          http = HttpHelper(token_path='', cookie_jar_path='')</span>
-<span class="sd">          await http.open_session()</span>
-<span class="sd">          result = await async_login(http=http, handle='&lt;handle&gt;', password='&lt;password&gt;')</span>
-<span class="sd">          assert(result.success)</span>
+<span class="sd">      async def demo():</span>
+<span class="sd">        # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')</span>
+<span class="sd">        http = HttpHelper(token_path='', cookie_jar_path='')</span>
+<span class="sd">        await http.open_session()</span>
+<span class="sd">        result = await async_login(http=http, handle='&lt;handle&gt;', password='&lt;password&gt;')</span>
+<span class="sd">        assert(result.success)</span>
 
-<span class="sd">          html_data = await http.async_get('https://codeforces.com')</span>
-<span class="sd">          assert(is_user_logged_in(html_data))</span>
+<span class="sd">        html_data = await http.async_get('https://codeforces.com')</span>
+<span class="sd">        assert(is_user_logged_in(html_data))</span>
 
-<span class="sd">          await http.close_session()</span>
+<span class="sd">        await http.close_session()</span>
 
-<span class="sd">        asyncio.run(demo())</span>
+<span class="sd">      asyncio.run(demo())</span>
+
 <span class="sd">  """</span>
   <span class="n">logger</span> <span class="o">=</span> <span class="n">extract_common_kwargs</span><span class="p">(</span><span class="o">**</span><span class="n">kw</span><span class="p">)</span><span class="o">.</span><span class="n">logger</span>
   <span class="n">html_data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_get</span><span class="p">(</span><span class="n">login_url</span><span class="p">)</span>
@@ -398,17 +406,17 @@
     <span class="k">return</span> <span class="n">LoginResult</span><span class="p">()</span>
   <span class="n">csrf_token</span><span class="p">,</span> <span class="n">ftaa</span><span class="p">,</span> <span class="n">bfaa</span> <span class="o">=</span> <span class="n">extract_channel</span><span class="p">(</span><span class="n">html_data</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="n">logger</span><span class="p">)[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span>
 
-  <span class="n">_39ce7</span> <span class="o">=</span> <span class="n">http</span><span class="o">.</span><span class="n">get_cookie</span><span class="p">(</span><span class="n">CF_HOST</span><span class="p">,</span> <span class="s1">'39ce7'</span><span class="p">)</span>
+  <span class="n">_39ce7</span> <span class="o">=</span> <span class="n">http</span><span class="o">.</span><span class="n">get_cookie</span><span class="p">(</span><span class="n">CF_HOST</span><span class="p">,</span> <span class="s2">"39ce7"</span><span class="p">)</span>
   <span class="n">_tta</span> <span class="o">=</span> <span class="n">calc_tta</span><span class="p">(</span><span class="n">_39ce7</span><span class="p">)</span>
   <span class="n">login_data</span> <span class="o">=</span> <span class="p">{</span>
-      <span class="s1">'csrf_token'</span><span class="p">:</span> <span class="n">csrf_token</span><span class="p">,</span>
-      <span class="s1">'action'</span><span class="p">:</span> <span class="s1">'enter'</span><span class="p">,</span>
-      <span class="s1">'ftaa'</span><span class="p">:</span> <span class="n">ftaa</span><span class="p">,</span>
-      <span class="s1">'bfaa'</span><span class="p">:</span> <span class="n">bfaa</span><span class="p">,</span>
-      <span class="s1">'handleOrEmail'</span><span class="p">:</span> <span class="n">handle</span><span class="p">,</span>
-      <span class="s1">'password'</span><span class="p">:</span> <span class="n">password</span><span class="p">,</span>
-      <span class="s1">'remember'</span><span class="p">:</span> <span class="s1">'on'</span><span class="p">,</span>
-      <span class="s1">'_tta'</span><span class="p">:</span> <span class="n">_tta</span><span class="p">,</span>
+      <span class="s2">"csrf_token"</span><span class="p">:</span> <span class="n">csrf_token</span><span class="p">,</span>
+      <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"enter"</span><span class="p">,</span>
+      <span class="s2">"ftaa"</span><span class="p">:</span> <span class="n">ftaa</span><span class="p">,</span>
+      <span class="s2">"bfaa"</span><span class="p">:</span> <span class="n">bfaa</span><span class="p">,</span>
+      <span class="s2">"handleOrEmail"</span><span class="p">:</span> <span class="n">handle</span><span class="p">,</span>
+      <span class="s2">"password"</span><span class="p">:</span> <span class="n">password</span><span class="p">,</span>
+      <span class="s2">"remember"</span><span class="p">:</span> <span class="s2">"on"</span><span class="p">,</span>
+      <span class="s2">"_tta"</span><span class="p">:</span> <span class="n">_tta</span><span class="p">,</span>
   <span class="p">}</span>
   <span class="n">html_data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_post</span><span class="p">(</span><span class="n">login_url</span><span class="p">,</span> <span class="n">login_data</span><span class="p">)</span>
   <span class="k">if</span> <span class="ow">not</span> <span class="n">html_data</span><span class="p">:</span>

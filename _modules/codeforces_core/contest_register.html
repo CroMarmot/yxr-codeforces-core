@@ -251,29 +251,30 @@
         <article role="main" id="furo-main-content">
           <h1>Source code for codeforces_core.contest_register</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">cast</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">lxml</span><span class="w"> </span><span class="kn">import</span> <span class="n">html</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lxml.etree</span><span class="w"> </span><span class="kn">import</span> <span class="n">_Element</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">util</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
 
 
 <div class="viewcode-block" id="RegisterResultMsg">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.contest_register.RegisterResultMsg">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RegisterResultMsg</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
-  <span class="n">HaveBeenRegistered</span> <span class="o">=</span> <span class="s1">'You have been successfully registered'</span>  <span class="c1"># first time message</span>
-  <span class="n">AlreadyRegistered</span> <span class="o">=</span> <span class="s1">'You are already registered for the contest'</span>
-  <span class="n">NoRegistrationIsOpenedNow</span> <span class="o">=</span> <span class="s1">'No registration is opened now'</span>
-  <span class="n">Empty</span> <span class="o">=</span> <span class="s1">''</span></div>
+  <span class="n">HaveBeenRegistered</span> <span class="o">=</span> <span class="s2">"You have been successfully registered"</span>  <span class="c1"># first time message</span>
+  <span class="n">AlreadyRegistered</span> <span class="o">=</span> <span class="s2">"You are already registered for the contest"</span>
+  <span class="n">NoRegistrationIsOpenedNow</span> <span class="o">=</span> <span class="s2">"No registration is opened now"</span>
+  <span class="n">Empty</span> <span class="o">=</span> <span class="s2">""</span></div>
 
 
 
 <div class="viewcode-block" id="RegisterResult">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.contest_register.RegisterResult">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RegisterResult</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
   <span class="n">msg</span><span class="p">:</span> <span class="n">RegisterResultMsg</span> <span class="o">=</span> <span class="n">RegisterResultMsg</span><span class="o">.</span><span class="n">Empty</span>  <span class="c1"># example: already register, TODO 有些比赛会 None</span></div>
 
 
@@ -282,56 +283,57 @@
 <span class="c1"># Take part as individual participant</span>
 <div class="viewcode-block" id="async_register">
 <a class="viewcode-back" href="../../zh/user/01_examples.html#codeforces_core.contest_register.async_register">[docs]</a>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_register</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span> <span class="n">contest_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RegisterResult</span><span class="p">:</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_register</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span> <span class="n">contest_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RegisterResult</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""</span>
-<span class="sd">    This method will use ``http`` for register request, you need login before</span>
+<span class="sd">  This method will use ``http`` for register request, you need login before</span>
 
-<span class="sd">    :param contest_id: Codeforces contest_id in url</span>
+<span class="sd">  :param contest_id: Codeforces contest_id in url</span>
 
-<span class="sd">    :returns: the result </span>
+<span class="sd">  :returns: the result</span>
 
-<span class="sd">    Examples:</span>
+<span class="sd">  Examples:</span>
 
-<span class="sd">    .. code-block::</span>
+<span class="sd">  .. code-block::</span>
 
-<span class="sd">        import asyncio</span>
-<span class="sd">        from codeforces_core.account import async_login</span>
-<span class="sd">        from codeforces_core.httphelper import HttpHelper</span>
-<span class="sd">        from codeforces_core.contest_register import async_register, RegisterResultMsg</span>
+<span class="sd">      import asyncio</span>
+<span class="sd">      from codeforces_core.account import async_login</span>
+<span class="sd">      from codeforces_core.httphelper import HttpHelper</span>
+<span class="sd">      from codeforces_core.contest_register import async_register, RegisterResultMsg</span>
 
-<span class="sd">        async def demo():</span>
-<span class="sd">          # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')</span>
-<span class="sd">          http = HttpHelper(token_path='', cookie_jar_path='')</span>
-<span class="sd">          await http.open_session()</span>
-<span class="sd">          result = await async_login(http=http, handle='&lt;handle&gt;', password='&lt;password&gt;')</span>
-<span class="sd">          assert(result.success)</span>
-<span class="sd">          result = await async_register(http=http,contest_id='1811')</span>
-<span class="sd">          print(result)</span>
-<span class="sd">          # assert result.msg == RegisterResultMsg.HaveBeenRegistered</span>
-<span class="sd">          # assert result.msg == RegisterResultMsg.AlreadyRegistered</span>
-<span class="sd">          # assert result.msg == RegisterResultMsg.NoRegistrationIsOpenedNow</span>
-<span class="sd">          await http.close_session()</span>
+<span class="sd">      async def demo():</span>
+<span class="sd">        # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')</span>
+<span class="sd">        http = HttpHelper(token_path='', cookie_jar_path='')</span>
+<span class="sd">        await http.open_session()</span>
+<span class="sd">        result = await async_login(http=http, handle='&lt;handle&gt;', password='&lt;password&gt;')</span>
+<span class="sd">        assert(result.success)</span>
+<span class="sd">        result = await async_register(http=http,contest_id='1811')</span>
+<span class="sd">        print(result)</span>
+<span class="sd">        # assert result.msg == RegisterResultMsg.HaveBeenRegistered</span>
+<span class="sd">        # assert result.msg == RegisterResultMsg.AlreadyRegistered</span>
+<span class="sd">        # assert result.msg == RegisterResultMsg.NoRegistrationIsOpenedNow</span>
+<span class="sd">        await http.close_session()</span>
 
-<span class="sd">        asyncio.run(demo())</span>
+<span class="sd">      asyncio.run(demo())</span>
+
 <span class="sd">  """</span>
-  <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'/contestRegistration/</span><span class="si">{</span><span class="n">contest_id</span><span class="si">}</span><span class="s1">'</span>
+  <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"/contestRegistration/</span><span class="si">{</span><span class="n">contest_id</span><span class="si">}</span><span class="s2">"</span>
   <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_get</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
   <span class="n">doc</span> <span class="o">=</span> <span class="n">html</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">resp</span><span class="p">)</span>
-  <span class="n">title</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">List</span><span class="p">[</span><span class="n">_Element</span><span class="p">],</span> <span class="n">doc</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//title'</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span>
+  <span class="n">title</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"list[_Element]"</span><span class="p">,</span> <span class="n">doc</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s2">".//title"</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span>
   <span class="n">msg</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">show_message</span><span class="p">(</span><span class="n">resp</span><span class="p">)</span>  <span class="c1"># AlreadyRegistered</span>
   <span class="k">if</span> <span class="n">msg</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">RegisterResult</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">msg</span><span class="o">=</span><span class="n">msg</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">RegisterResult</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">msg</span><span class="o">=</span><span class="n">cast</span><span class="p">(</span><span class="n">RegisterResultMsg</span><span class="p">,</span> <span class="n">msg</span><span class="p">))</span>
   <span class="n">tokens</span> <span class="o">=</span> <span class="n">http</span><span class="o">.</span><span class="n">get_tokens</span><span class="p">()</span>
   <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_post</span><span class="p">(</span>
       <span class="n">url</span><span class="p">,</span>
       <span class="n">data</span><span class="o">=</span><span class="n">http</span><span class="o">.</span><span class="n">create_form</span><span class="p">({</span>
-          <span class="s1">'csrf_token'</span><span class="p">:</span> <span class="n">tokens</span><span class="p">[</span><span class="s1">'csrf'</span><span class="p">],</span>
-          <span class="s1">'action'</span><span class="p">:</span> <span class="s1">'formSubmitted'</span><span class="p">,</span>
-          <span class="s1">'takePartAs'</span><span class="p">:</span> <span class="s1">'personal'</span><span class="p">,</span>  <span class="c1"># Take part as individual participant</span>
-          <span class="s1">'backUrl'</span><span class="p">:</span> <span class="s1">''</span><span class="p">,</span>
+          <span class="s2">"csrf_token"</span><span class="p">:</span> <span class="n">tokens</span><span class="p">[</span><span class="s2">"csrf"</span><span class="p">],</span>
+          <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"formSubmitted"</span><span class="p">,</span>
+          <span class="s2">"takePartAs"</span><span class="p">:</span> <span class="s2">"personal"</span><span class="p">,</span>  <span class="c1"># Take part as individual participant</span>
+          <span class="s2">"backUrl"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
       <span class="p">}))</span>
   <span class="n">msg</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">show_message</span><span class="p">(</span><span class="n">resp</span><span class="p">)</span>  <span class="c1"># HaveBeenRegistered</span>
-  <span class="k">return</span> <span class="n">RegisterResult</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">msg</span><span class="o">=</span><span class="n">msg</span><span class="p">)</span></div>
+  <span class="k">return</span> <span class="n">RegisterResult</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">msg</span><span class="o">=</span><span class="n">cast</span><span class="p">(</span><span class="n">RegisterResultMsg</span><span class="p">,</span> <span class="n">msg</span><span class="p">))</span></div>
 
 </pre></div>
         </article>
