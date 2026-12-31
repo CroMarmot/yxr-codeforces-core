@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>codeforces_core.submit - yxr-codeforces-core 0.0.3.1 documentation</title>
+        <title>codeforces_core.submit - yxr-codeforces-core 0.0.3.3 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">yxr-codeforces-core 0.0.3.1 documentation</div></a>
+      <a href="../../index.html"><div class="brand">yxr-codeforces-core 0.0.3.3 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.3.1 documentation</span>
+  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.3.3 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -251,6 +251,7 @@
         <article role="main" id="furo-main-content">
           <h1>Source code for codeforces_core.submit</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">os</span><span class="w"> </span><span class="kn">import</span> <span class="n">path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Tuple</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lxml</span><span class="w"> </span><span class="kn">import</span> <span class="n">html</span>
@@ -371,6 +372,84 @@
 
 
 
+<div class="viewcode-block" id="SubmissionStatus">
+<a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.submit.SubmissionStatus">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SubmissionStatus</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
+  <span class="n">PENDING</span> <span class="o">=</span> <span class="s1">'PENDING'</span>
+  <span class="n">RUNNING</span> <span class="o">=</span> <span class="s1">'RUNNING'</span>
+  <span class="n">AC</span> <span class="o">=</span> <span class="s1">'AC'</span>
+  <span class="n">WA</span> <span class="o">=</span> <span class="s1">'WA'</span>
+  <span class="n">TLE</span> <span class="o">=</span> <span class="s1">'TLE'</span>
+  <span class="n">MLE</span> <span class="o">=</span> <span class="s1">'MLE'</span>
+  <span class="n">RE</span> <span class="o">=</span> <span class="s1">'RE'</span>
+  <span class="n">CE</span> <span class="o">=</span> <span class="s1">'CE'</span>
+  <span class="n">IDLE</span> <span class="o">=</span> <span class="s1">'IDLE'</span>
+  <span class="n">HACKED</span> <span class="o">=</span> <span class="s1">'HACKED'</span>
+  <span class="n">SKIPPED</span> <span class="o">=</span> <span class="s1">'SKIPPED'</span>
+  <span class="n">UNKNOWN</span> <span class="o">=</span> <span class="s1">'UNKNOWN'</span></div>
+
+
+
+<div class="viewcode-block" id="parse_page_verdict">
+<a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.submit.parse_page_verdict">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_page_verdict</span><span class="p">(</span><span class="n">verdict</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionStatus</span><span class="p">:</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Running'</span><span class="p">)</span> <span class="ow">or</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Loading presents for flight'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RUNNING</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'In queue'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">PENDING</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Accepted'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">AC</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Pretests passed'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">AC</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Happy New Year'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">AC</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Wrong answer'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">WA</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Time limit exceeded'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">TLE</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Memory limit exceeded'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">MLE</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Runtime error'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RE</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Compilation error'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">CE</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Idleness limit exceeded'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">IDLE</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Hacked'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">HACKED</span>
+  <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Skipped'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">SKIPPED</span>
+  <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">UNKNOWN</span></div>
+
+
+
+<div class="viewcode-block" id="parse_ws_msg">
+<a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.submit.parse_ws_msg">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_ws_msg</span><span class="p">(</span><span class="n">msg</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionStatus</span><span class="p">:</span>
+  <span class="k">if</span> <span class="n">msg</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'TESTING'</span><span class="p">,</span> <span class="s1">'RUNNING'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RUNNING</span>
+  <span class="k">if</span> <span class="n">msg</span> <span class="o">==</span> <span class="s1">'OK'</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">AC</span>
+  <span class="k">if</span> <span class="n">msg</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'WRONG_ANSWER'</span><span class="p">,</span> <span class="s1">'PRESENTATION_ERROR'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">WA</span>
+  <span class="k">if</span> <span class="n">msg</span> <span class="o">==</span> <span class="s1">'TIME_LIMIT_EXCEEDED'</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">TLE</span>
+  <span class="k">if</span> <span class="n">msg</span> <span class="o">==</span> <span class="s1">'MEMORY_LIMIT_EXCEEDED'</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">MLE</span>
+  <span class="k">if</span> <span class="n">msg</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'RUNTIME_ERROR'</span><span class="p">,</span> <span class="s1">'CRASHED'</span><span class="p">,</span> <span class="s1">'SECURITY_VIOLATED'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RE</span>
+  <span class="k">if</span> <span class="n">msg</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'COMPILATION_ERROR'</span><span class="p">,</span> <span class="s1">'INPUT_PREPARATION_CRASHED'</span><span class="p">,</span> <span class="s1">'FAILED'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">CE</span>
+  <span class="k">if</span> <span class="n">msg</span> <span class="o">==</span> <span class="s1">'IDLENESS_LIMIT_EXCEEDED'</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">IDLE</span>
+  <span class="k">if</span> <span class="n">msg</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'HACKED'</span><span class="p">,</span> <span class="s1">'CHALLENGED'</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">HACKED</span>
+  <span class="k">if</span> <span class="n">msg</span> <span class="o">==</span> <span class="s1">'SKIPPED'</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">SKIPPED</span>
+  <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">UNKNOWN</span></div>
+
+
+
 <span class="c1"># TODO move oiterminal code to here use model</span>
 <div class="viewcode-block" id="SubmissionPageResult">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.submit.SubmissionPageResult">[docs]</a>
@@ -378,6 +457,7 @@
   <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
   <span class="n">url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
   <span class="n">verdict</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
+  <span class="n">status</span><span class="p">:</span> <span class="n">SubmissionStatus</span> <span class="o">=</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">UNKNOWN</span>
   <span class="n">time_ms</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
   <span class="n">mem_bytes</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span></div>
 
@@ -397,9 +477,16 @@
     <span class="n">submission_id</span> <span class="o">=</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">td</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">itertext</span><span class="p">())</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
     <span class="n">url</span> <span class="o">=</span> <span class="n">td</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">xpath</span><span class="p">(</span><span class="s1">'.//a[@href]'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'href'</span><span class="p">)</span>
     <span class="n">verdict</span> <span class="o">=</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">td</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">.</span><span class="n">itertext</span><span class="p">())</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">parse_page_verdict</span><span class="p">(</span><span class="n">verdict</span><span class="p">)</span>
     <span class="n">prog_time</span> <span class="o">=</span> <span class="n">td</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'</span><span class="se">\xa0</span><span class="s1">'</span><span class="p">,</span> <span class="s1">' '</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">prog_mem</span> <span class="o">=</span> <span class="n">td</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'</span><span class="se">\xa0</span><span class="s1">'</span><span class="p">,</span> <span class="s1">' '</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">ret</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">SubmissionPageResult</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">submission_id</span><span class="p">,</span> <span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span> <span class="n">verdict</span><span class="o">=</span><span class="n">verdict</span><span class="p">,</span> <span class="n">time_ms</span><span class="o">=</span><span class="n">prog_time</span><span class="p">,</span> <span class="n">mem_bytes</span><span class="o">=</span><span class="n">prog_mem</span><span class="p">))</span>
+    <span class="n">ret</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">SubmissionPageResult</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">submission_id</span><span class="p">,</span>
+                             <span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span>
+                             <span class="n">verdict</span><span class="o">=</span><span class="n">verdict</span><span class="p">,</span>
+                             <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">,</span>
+                             <span class="n">time_ms</span><span class="o">=</span><span class="n">prog_time</span><span class="p">,</span>
+                             <span class="n">mem_bytes</span><span class="o">=</span><span class="n">prog_mem</span><span class="p">))</span>
   <span class="k">return</span> <span class="n">ret</span></div>
 
 
@@ -424,6 +511,7 @@
   <span class="n">contest_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
   <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
   <span class="n">msg</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
+  <span class="n">status</span><span class="p">:</span> <span class="n">SubmissionStatus</span> <span class="o">=</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">UNKNOWN</span>
   <span class="n">passed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
   <span class="n">testcases</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
   <span class="n">ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
@@ -439,6 +527,7 @@
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.submit.transform_submission">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">transform_submission</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionWSResult</span><span class="p">:</span>
   <span class="n">d</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s1">'text'</span><span class="p">][</span><span class="s1">'d'</span><span class="p">]</span>
+  <span class="n">msg</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>
   <span class="k">return</span> <span class="n">SubmissionWSResult</span><span class="p">(</span>
       <span class="n">source</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
       <span class="c1"># [5973095143352889425, ???? data-a</span>
@@ -447,7 +536,8 @@
       <span class="c1"># 1746206, ??</span>
       <span class="n">title</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span>  <span class="c1"># 'TESTS',</span>
       <span class="c1"># None,</span>
-      <span class="n">msg</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="mi">6</span><span class="p">],</span>  <span class="c1"># 'TESTING', 'OK'</span>
+      <span class="n">msg</span><span class="o">=</span><span class="n">msg</span><span class="p">,</span>  <span class="c1"># 'TESTING', 'OK'</span>
+      <span class="n">status</span><span class="o">=</span><span class="n">parse_ws_msg</span><span class="p">(</span><span class="n">msg</span><span class="p">),</span>
       <span class="n">passed</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="mi">7</span><span class="p">],</span>  <span class="c1"># 0, ??</span>
       <span class="n">testcases</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="mi">8</span><span class="p">],</span>  <span class="c1"># 81, ?? 在测试过程中 这个值会增长,而d[7]一直是0,直到'OK'</span>
       <span class="n">ms</span><span class="o">=</span><span class="n">d</span><span class="p">[</span><span class="mi">9</span><span class="p">],</span>  <span class="c1"># 0,</span>
@@ -505,7 +595,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=0cfadfbc"></script>
+</div><script src="../../_static/documentation_options.js?v=9f7ad1cf"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
