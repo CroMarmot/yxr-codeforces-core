@@ -1,7 +1,7 @@
 import asyncio
 import json
 import re
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import bs4
@@ -66,7 +66,7 @@ def ddhhmm2seconds(length: str) -> int:
 def is_contest_running(item: ContestListItem) -> bool:
   start = item.start
   end = start + ddhhmm2seconds(item.length)
-  now = int(datetime.now().timestamp())  # local time zone
+  now = int(datetime.now(tz=UTC).timestamp())
   return now >= start and now < end
 
 

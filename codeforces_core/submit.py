@@ -86,7 +86,8 @@ async def async_submit(http: AioHttpHelperInterface,  # noqa: PLR0911
   url = "/contest/{}/problem/{}?csrf_token={}".format(contest_id, level.upper(), token["csrf"])
   # url = '/contest/{}/submit?csrf_token={}'.format(contest_id, token['csrf'])
   form = http.create_form(submit_form)
-  form.add_field("sourceFile", Path(file_path).open("rb"), filename=file_path)
+  source = await asyncio.to_thread(Path(file_path).read_bytes)
+  form.add_field("sourceFile", source, filename=file_path)
   logger.debug("%s,%s", url, submit_form)
   resp = await http.async_post(url, form)  # 正常是 302 -> https://codeforces.com/contest/<contest id>/my
   if not is_user_logged_in(resp):

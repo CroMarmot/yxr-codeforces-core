@@ -15,7 +15,7 @@ if TYPE_CHECKING:
   from lxml.html import HtmlMixin
 
 
-class E_STATUS(StrEnum):
+class ContestProblemStatus(StrEnum):
   NOT_SUBMITTED = ""
   AC = "AC"
   ERROR = "ERROR"
@@ -26,7 +26,7 @@ class ProblemMeta(BaseModel):
   url: str = ""
   name: str = ""
   passed: str = ""  # number of passed submission in contest
-  status: E_STATUS = E_STATUS.NOT_SUBMITTED
+  status: ContestProblemStatus = ContestProblemStatus.NOT_SUBMITTED
   time_limit_msec: int = 0
   memory_limit_kb: int = 0
   contest_id: str = ""
@@ -81,9 +81,9 @@ def parse_problems(resp: str, **kw: object) -> list[ProblemMeta]:
     if "class" in trs[i].attrs:
       classes: str = trs[i].attrs["class"]  # mypy ?, List[str]
       if "accepted-problem" in classes:
-        row.status = E_STATUS.AC
+        row.status = ContestProblemStatus.AC
       elif "rejected-problem" in classes:
-        row.status = E_STATUS.ERROR
+        row.status = ContestProblemStatus.ERROR
     limit = tds[1].find("div", class_="notice").get_text().strip()
     if limit.startswith("standard input/output"):
       limit = limit[len("standard input/output"):].strip()

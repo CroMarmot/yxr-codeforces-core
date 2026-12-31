@@ -30,7 +30,7 @@ AES_BLOCK_SIZE = 16
 
 class RCPCRedirectionError(Exception):
 
-  def __init__(self):
+  def __init__(self) -> None:
     super().__init__("RCPC redirection detected")
 
 
@@ -54,8 +54,6 @@ class HttpHelper(AioHttpHelperInterface):
   cookie_jar_path = ""
   cookie_jar: aiohttp.CookieJar | None = None
   token_path = ""
-  tokens: dict[str, str] = {}
-  headers: dict[str, str] = {}  # TODO
   logger: logging.Logger
 
   def __init__(self,
@@ -69,6 +67,7 @@ class HttpHelper(AioHttpHelperInterface):
     # if path is empty string then won't save to any file, just store in memory
     self.token_path = token_path
     self.headers = headers
+    self.tokens: dict[str, str] = {}
     # TODO support cf mirror site?
     self.host = host
     self.logger = extract_common_kwargs(**kw).logger
@@ -253,7 +252,7 @@ class HttpHelper(AioHttpHelperInterface):
               return
 
           else:
-            self.logger.error("wrong msg type?", msg.type)
+            self.logger.error("wrong msg type: %s", msg.type)
             break
         return
     except (aiohttp.ClientError, ValueError):

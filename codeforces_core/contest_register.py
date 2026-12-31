@@ -64,7 +64,7 @@ async def async_register(http: AioHttpHelperInterface, contest_id: str) -> Regis
   title = cast("list[_Element]", doc.xpath(".//title"))[0].text
   msg = util.show_message(resp)  # AlreadyRegistered
   if msg:
-    return RegisterResult(title=title, msg=cast(RegisterResultMsg, msg))
+    return RegisterResult(title=title, msg=cast("RegisterResultMsg", msg))
   tokens = http.get_tokens()
   resp = await http.async_post(
       url,
@@ -75,4 +75,4 @@ async def async_register(http: AioHttpHelperInterface, contest_id: str) -> Regis
           "backUrl": "",
       }))
   msg = util.show_message(resp)  # HaveBeenRegistered
-  return RegisterResult(title=title, msg=cast(RegisterResultMsg, msg))
+  return RegisterResult(title=title, msg=cast("RegisterResultMsg", msg))

@@ -1,5 +1,5 @@
 import logging
-from random import choice
+from secrets import choice
 
 from lxml import html
 from lxml.html import HtmlElement
@@ -35,10 +35,7 @@ def is_user_logged_in(html_data: str) -> bool:
   if not typedxpath(doc, './/div[@class="lang-chooser"]'):
     return False
   links = typedxpath(doc, './/div[@class="lang-chooser"]/div[not(@style)]/a[@href]')
-  for m in links:
-    if m.text and m.text.strip() in ["Register", "Enter"]:
-      return False
-  return True
+  return not any(m.text and m.text.strip() in ("Register", "Enter") for m in links)
 
 
 async def async_fetch_logged_in(http: AioHttpHelperInterface,
@@ -81,16 +78,18 @@ def extract_channel(html_data: str,
   usmc = xpath_content(doc, './/meta[@name="usmc"]')
   cc = xpath_content(doc, './/meta[@name="cc"]')
   pc = xpath_content(doc, './/meta[@name="pc"]')
+  csrf_token = ""
   try:
-    csrf_token = typedxpath(doc, './/span[@class="csrf-token"]')[0].get("data-csrf")
-    if len(csrf_token) != CSRF_TOKEN_LENGTH:
-      msg = "Invalid CSRF token"
-      raise ValueError(msg)
-  except (IndexError, TypeError, ValueError) as e:
+    raw_csrf = typedxpath(doc, './/span[@class="csrf-token"]')[0].get("data-csrf")
+  except (IndexError, TypeError) as e:
     # 部分页面（如异常页/检查页）没有 csrf-token，属于正常情况，不输出异常栈
     if logger:
       logger.debug("extract_channel: csrf-token not found: %s", e)
-    csrf_token = ""
+  else:
+    if raw_csrf is not None and len(raw_csrf) == CSRF_TOKEN_LENGTH:
+      csrf_token = raw_csrf
+    elif logger:
+      logger.debug("extract_channel: invalid csrf-token")
   ftaa = "".join([choice("abcdefghijklmnopqrstuvwxyz0123456789") for x in range(18)])
   # bfaa : Fingerprint2.x64hash128
   bfaa = "".join([choice("0123456789abcdef") for x in range(32)])

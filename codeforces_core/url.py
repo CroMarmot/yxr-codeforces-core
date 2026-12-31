@@ -9,7 +9,7 @@ def pid2url(problem_id: str) -> str:
 def pid2split(problem_id: str) -> tuple[str, str]:
   """
   Problem id to [contest id, problem key]
-    
+
   pid2split('1843F2') == ['1843','F2']
   """
   result = re.match("^(\\d+)([A-Z]\\d?)$", problem_id)

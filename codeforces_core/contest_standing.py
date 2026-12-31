@@ -31,7 +31,7 @@ class Standing(BaseModel):
   url: str = ""
 
 
-def parse_standing_html(html: str) -> Standing:  # noqa: C901
+def parse_standing_html(html: str) -> Standing:  # noqa: C901, PLR0912
   soup = BeautifulSoup(html, "lxml")
   current_contest_list = soup.find("div", class_="datatable")
   if not isinstance(current_contest_list, bs4.Tag):
