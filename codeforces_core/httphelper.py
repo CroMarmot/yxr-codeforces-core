@@ -143,7 +143,7 @@ class HttpHelper(AioHttpHelperInterface):
         if self.cookie_jar_path:
           self.cookie_jar.save(file_path=self.cookie_jar_path)
         return await response.text()
-    except Exception as e:
+    except (aiohttp.ClientError, TimeoutError) as e:
       self.logger.error(e)
       return None
 
@@ -182,7 +182,7 @@ class HttpHelper(AioHttpHelperInterface):
         if self.cookie_jar_path:
           self.cookie_jar.save(file_path=self.cookie_jar_path)
         return await response.text()
-    except Exception as e:
+    except (aiohttp.ClientError, TimeoutError) as e:
       self.logger.error(e)
       return None
 
@@ -197,8 +197,8 @@ class HttpHelper(AioHttpHelperInterface):
           return None
         if key in d:
           return d[key].value
-      except Exception as e:
-        self.logger.exception(e)
+      except Exception:
+        self.logger.exception("failed to get cookie")
         return None
     return None
 
@@ -254,6 +254,6 @@ class HttpHelper(AioHttpHelperInterface):
             self.logger.error("wrong msg type?", msg.type)
             break
         return
-    except Exception as e:
+    except (aiohttp.ClientError, ValueError) as e:
       self.logger.error(e)
       return

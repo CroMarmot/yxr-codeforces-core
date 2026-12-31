@@ -80,8 +80,8 @@ async def async_settings_rank(http: AioHttpHelperInterface,
   try:
     resp = await http.async_get("/settings/rank")
     logger.debug(resp)
-  except Exception as e:
-    logger.exception(e)
+  except Exception:
+    logger.exception("failed to get settings rank")
     return False
   time.sleep(1)
   try:
@@ -96,7 +96,7 @@ async def async_settings_rank(http: AioHttpHelperInterface,
     #   'Referer': 'https://codeforces.com/settings/rank',
     # })
     logger.debug(resp)
-  except Exception as e:
-    logger.exception(e)
+  except Exception:
+    logger.exception("failed to post settings rank")
     return False
   return True

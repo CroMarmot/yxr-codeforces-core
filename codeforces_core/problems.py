@@ -94,12 +94,12 @@ async def async_problems(http: AioHttpHelperInterface, contest_id: str, **kw: ob
       typo = p.xpath('.//div[@class="ttypography"]')[0]
       title = pop_element(typo.xpath('.//div[@class="title"]')[0])
       time_limit = typo.xpath('.//div[@class="time-limit"]')[0]
-      time_limit = [t for t in time_limit.itertext()][1].split(" ")[0]
+      time_limit = list(time_limit.itertext())[1].split(" ")[0]
       memory_limit = typo.xpath('.//div[@class="memory-limit"]')[0]
-      memory_limit = [t for t in memory_limit.itertext()][1].split(" ")[0]
+      memory_limit = list(memory_limit.itertext())[1].split(" ")[0]
       desc = typo.xpath(".//div[not(@class)]")
       if desc:
-        desc = "\n".join([t for t in desc[0].itertext()])
+        desc = "\n".join(desc[0].itertext())
       else:
         desc = ""
 
@@ -108,13 +108,13 @@ async def async_problems(http: AioHttpHelperInterface, contest_id: str, **kw: ob
 
       in_spec = typo.xpath('.//div[@class="input-specification"]')
       if in_spec:
-        in_spec = "\n".join([t for t in in_spec[0].itertext()])
+        in_spec = "\n".join(in_spec[0].itertext())
       else:
         in_spec = ""
 
       out_spec = typo.xpath('.//div[@class="output-specification"]')
       if out_spec:
-        out_spec = "\n".join([t for t in out_spec[0].itertext()])
+        out_spec = "\n".join(out_spec[0].itertext())
       else:
         out_spec = ""
 
@@ -122,7 +122,7 @@ async def async_problems(http: AioHttpHelperInterface, contest_id: str, **kw: ob
       out_tc = extract_testcases(typo.xpath('.//div[@class="output"]'))
       note = typo.xpath('.//div[@class="note"]')
       if note:
-        note = "\n".join([t for t in note[0].itertext()])
+        note = "\n".join(note[0].itertext())
       ret.append(
           ProblemInfo(title=title,
                       level=level,
@@ -132,6 +132,6 @@ async def async_problems(http: AioHttpHelperInterface, contest_id: str, **kw: ob
                       in_tc=in_tc,
                       out_tc=out_tc,
                       note=note))
-    except Exception as e:
-      logger.exception(e)
+    except Exception:
+      logger.exception("failed to parse problem")
   return ret

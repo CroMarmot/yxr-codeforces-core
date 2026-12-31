@@ -33,12 +33,12 @@ class Standing(BaseModel):
 
 def parseStandingHtml(html: str) -> Standing:
   soup = BeautifulSoup(html, "lxml")
-  currentContestList = soup.find("div", class_="datatable")
-  if not isinstance(currentContestList, bs4.Tag):
+  current_contest_list = soup.find("div", class_="datatable")
+  if not isinstance(current_contest_list, bs4.Tag):
     msg = "standing datatable not found"
     raise TypeError(msg)
   rows: list[StandingRow] = []
-  trs: list[BeautifulSoup] = currentContestList.find_all("tr")
+  trs: list[BeautifulSoup] = current_contest_list.find_all("tr")
   ths: list[BeautifulSoup] = trs[0].find_all("th")
   h: list[str] = ["" for i in ths]  # head: get info from th
   for i in range(len(ths)):
@@ -77,10 +77,10 @@ def parseStandingHtml(html: str) -> Standing:
       elif h[j] == "penalty":
         row.penalty = tds[j].get_text().strip()
       else:  # problems
-        passScore = tds[j].find_all("span", class_="cell-passed-system-test")
+        pass_score = tds[j].find_all("span", class_="cell-passed-system-test")
         problem = StandingProblem(id=h[j])
-        if passScore and len(passScore) > 0:
-          problem.score = passScore[0].get_text().strip()
+        if pass_score and len(pass_score) > 0:
+          problem.score = pass_score[0].get_text().strip()
           problem.time = tds[j].find("span", class_="cell-time").get_text().strip()
         else:
           problem.score = tds[j].get_text().strip()

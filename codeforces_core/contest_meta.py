@@ -59,12 +59,12 @@ class ContestPage(BaseModel):
 def parse_problems(resp: str, **kw: object) -> list[ProblemMeta]:
   logger = extract_common_kwargs(**kw).logger
   soup = BeautifulSoup(resp, "lxml")
-  currentContestList = soup.find("div", class_="datatable")
+  current_contest_list = soup.find("div", class_="datatable")
 
-  if not isinstance(currentContestList, bs4.Tag):
+  if not isinstance(current_contest_list, bs4.Tag):
     msg = "contest meta datatable not found"
     raise TypeError(msg)
-  trs: list[BeautifulSoup] = currentContestList.find_all("tr")
+  trs: list[BeautifulSoup] = current_contest_list.find_all("tr")
   ret = []
   for i in range(1, len(trs)):
     tds = trs[i].find_all("td")
@@ -89,8 +89,8 @@ def parse_problems(resp: str, **kw: object) -> list[ProblemMeta]:
         t, m = limit.split(",")
         row.time_limit_msec = int(float(t.strip().split(" ")[0]) * 1000)
         row.memory_limit_kb = int(float(m.strip().split(" ")[0]) * 1000)
-      except Exception as e:
-        logger.debug(f'parse_problems: failed to parse limit "{limit}": {e}')
+      except (ValueError, OverflowError) as e:
+        logger.debug('parse_problems: failed to parse limit "%s": %s', limit, e)
 
     ret.append(row)
   return ret

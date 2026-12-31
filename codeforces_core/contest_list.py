@@ -126,8 +126,8 @@ def parse_contest_list(el: bs4.Tag, upcoming: bool, **kw: object) -> list[Contes
               upcoming=upcoming,
               Div=parse_div(title),
           ))
-    except Exception as e:
-      logger.exception(e)
+    except Exception:
+      logger.exception("failed to parse contest row")
   return contests
 
 

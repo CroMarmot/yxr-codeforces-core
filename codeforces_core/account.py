@@ -72,9 +72,9 @@ def extract_channel(html_data: str,
     try:
       l = typedxpath(el, s)
       return l[0].get("content") if len(l) > 0 else ""
-    except Exception as e:
+    except Exception:
       if logger:
-        logger.exception(e)
+        logger.exception("extract_channel: failed to parse meta content")
       return ""
 
   uc = xpath_content(doc, './/meta[@name="uc"]')
@@ -86,10 +86,10 @@ def extract_channel(html_data: str,
     if len(csrf_token) != CSRF_TOKEN_LENGTH:
       msg = "Invalid CSRF token"
       raise ValueError(msg)
-  except Exception as e:
+  except (IndexError, TypeError, ValueError) as e:
     # 部分页面（如异常页/检查页）没有 csrf-token，属于正常情况，不输出异常栈
     if logger:
-      logger.debug(f"extract_channel: csrf-token not found: {e}")
+      logger.debug("extract_channel: csrf-token not found: %s", e)
     csrf_token = ""
   ftaa = "".join([choice("abcdefghijklmnopqrstuvwxyz0123456789") for x in range(18)])
   # bfaa : Fingerprint2.x64hash128
