@@ -4,10 +4,10 @@ codeforces\_core.interfaces package
 Submodules
 ----------
 
-codeforces\_core.interfaces.AioHttpHelper module
-------------------------------------------------
+codeforces\_core.interfaces.aiohttp\_helper module
+--------------------------------------------------
 
-.. automodule:: codeforces_core.interfaces.AioHttpHelper
+.. automodule:: codeforces_core.interfaces.aiohttp_helper
    :members:
    :show-inheritance:
    :undoc-members:

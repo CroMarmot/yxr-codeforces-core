@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>codeforces_core.settings - yxr-codeforces-core 0.0.3.3 documentation</title>
+        <title>codeforces_core.settings - yxr-codeforces-core 0.0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">yxr-codeforces-core 0.0.3.3 documentation</div></a>
+      <a href="../../index.html"><div class="brand">yxr-codeforces-core 0.0.4.0 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.3.3 documentation</span>
+  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.4.0 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -208,6 +208,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../dev/03_lint.html">Lint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../dev/04_autotest.html">Auto Test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../dev/05_publish.html">Publish</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/06_todo.html">TODO</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../modules.html">yxr-codeforces-core</a><input aria-label="Toggle navigation of yxr-codeforces-core" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -252,11 +253,11 @@
           <h1>Source code for codeforces_core.settings</h1><div class="highlight"><pre>
 <span></span><span class="c1"># POST</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">CF_HOST</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.interfaces.aiohttp_helper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.kwargs</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_common_kwargs</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_tta</span>
 
@@ -264,7 +265,7 @@
 <span class="c1"># 3.11 StrEnum</span>
 <div class="viewcode-block" id="RankEnum">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.settings.RankEnum">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">RankEnum</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">RankEnum</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
   <span class="n">NEWBIE</span> <span class="o">=</span> <span class="s2">"newbie"</span>
   <span class="n">PUPIL</span> <span class="o">=</span> <span class="s2">"pupil"</span>
   <span class="n">SPECIALIST</span> <span class="o">=</span> <span class="s2">"specialist"</span>
@@ -332,15 +333,15 @@
       <span class="s2">"rank"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">rank</span><span class="p">),</span>
       <span class="s2">"_tta"</span><span class="p">:</span> <span class="n">_tta</span><span class="p">,</span>
   <span class="p">}</span>
-  <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+  <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
   <span class="c1"># cloudflare?</span>
   <span class="k">try</span><span class="p">:</span>
     <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_get</span><span class="p">(</span><span class="s2">"/settings/rank"</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">resp</span><span class="p">)</span>
-  <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"failed to get settings rank"</span><span class="p">)</span>
     <span class="k">return</span> <span class="kc">False</span>
-  <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+  <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
   <span class="k">try</span><span class="p">:</span>
     <span class="c1"># TODO fix cloudflare 403</span>
     <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_post</span><span class="p">(</span><span class="s2">"/settings/rank"</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
@@ -353,8 +354,8 @@
     <span class="c1">#   'Referer': 'https://codeforces.com/settings/rank',</span>
     <span class="c1"># })</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">resp</span><span class="p">)</span>
-  <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"failed to post settings rank"</span><span class="p">)</span>
     <span class="k">return</span> <span class="kc">False</span>
   <span class="k">return</span> <span class="kc">True</span></div>
 
@@ -390,7 +391,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=9f7ad1cf"></script>
+</div><script src="../../_static/documentation_options.js?v=26d9aa6b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

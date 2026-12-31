@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="codeforces_core package" href="codeforces_core.html"><link rel="prev" title="Publish" href="dev/05_publish.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="codeforces_core package" href="codeforces_core.html"><link rel="prev" title="TODO" href="dev/06_todo.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>yxr-codeforces-core - yxr-codeforces-core 0.0.3.3 documentation</title>
+        <title>yxr-codeforces-core - yxr-codeforces-core 0.0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -162,7 +162,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">yxr-codeforces-core 0.0.3.3 documentation</div></a>
+      <a href="index.html"><div class="brand">yxr-codeforces-core 0.0.4.0 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -183,7 +183,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.3.3 documentation</span>
+  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.4.0 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -209,6 +209,7 @@
 <li class="toctree-l2"><a class="reference internal" href="dev/03_lint.html">Lint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dev/04_autotest.html">Auto Test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dev/05_publish.html">Publish</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dev/06_todo.html">TODO</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">yxr-codeforces-core</a><input aria-label="Toggle navigation of yxr-codeforces-core" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -264,7 +265,7 @@
 <li class="toctree-l2"><a class="reference internal" href="codeforces_core.html#subpackages">Subpackages</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="codeforces_core.interfaces.html">codeforces_core.interfaces package</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.interfaces.html#submodules">Submodules</a></li>
-<li class="toctree-l4"><a class="reference internal" href="codeforces_core.interfaces.html#module-codeforces_core.interfaces.AioHttpHelper">codeforces_core.interfaces.AioHttpHelper module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="codeforces_core.interfaces.html#module-codeforces_core.interfaces.aiohttp_helper">codeforces_core.interfaces.aiohttp_helper module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.interfaces.html#module-codeforces_core.interfaces">Module contents</a></li>
 </ul>
 </li>
@@ -344,10 +345,10 @@
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_meta.ContestPage.url"><code class="docutils literal notranslate"><span class="pre">ContestPage.url</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_meta.E_STATUS"><code class="docutils literal notranslate"><span class="pre">E_STATUS</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_meta.E_STATUS.AC"><code class="docutils literal notranslate"><span class="pre">E_STATUS.AC</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_meta.E_STATUS.ERROR"><code class="docutils literal notranslate"><span class="pre">E_STATUS.ERROR</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_meta.E_STATUS.NOT_SUBMITTED"><code class="docutils literal notranslate"><span class="pre">E_STATUS.NOT_SUBMITTED</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_meta.ContestProblemStatus"><code class="docutils literal notranslate"><span class="pre">ContestProblemStatus</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_meta.ContestProblemStatus.AC"><code class="docutils literal notranslate"><span class="pre">ContestProblemStatus.AC</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_meta.ContestProblemStatus.ERROR"><code class="docutils literal notranslate"><span class="pre">ContestProblemStatus.ERROR</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_meta.ContestProblemStatus.NOT_SUBMITTED"><code class="docutils literal notranslate"><span class="pre">ContestProblemStatus.NOT_SUBMITTED</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_meta.Materials"><code class="docutils literal notranslate"><span class="pre">Materials</span></code></a><ul>
@@ -425,7 +426,7 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_standing.async_common_standing"><code class="docutils literal notranslate"><span class="pre">async_common_standing()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_standing.async_friends_standing"><code class="docutils literal notranslate"><span class="pre">async_friends_standing()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_standing.parseStandingHtml"><code class="docutils literal notranslate"><span class="pre">parseStandingHtml()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.contest_standing.parse_standing_html"><code class="docutils literal notranslate"><span class="pre">parse_standing_html()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="codeforces_core.html#module-codeforces_core.httphelper">codeforces_core.httphelper module</a><ul>
@@ -439,14 +440,12 @@
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.create_form"><code class="docutils literal notranslate"><span class="pre">HttpHelper.create_form()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.get_cookie"><code class="docutils literal notranslate"><span class="pre">HttpHelper.get_cookie()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.get_tokens"><code class="docutils literal notranslate"><span class="pre">HttpHelper.get_tokens()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.headers"><code class="docutils literal notranslate"><span class="pre">HttpHelper.headers</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.load_cookie_jar"><code class="docutils literal notranslate"><span class="pre">HttpHelper.load_cookie_jar()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.load_tokens"><code class="docutils literal notranslate"><span class="pre">HttpHelper.load_tokens()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.logger"><code class="docutils literal notranslate"><span class="pre">HttpHelper.logger</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.open_session"><code class="docutils literal notranslate"><span class="pre">HttpHelper.open_session()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.session"><code class="docutils literal notranslate"><span class="pre">HttpHelper.session</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.token_path"><code class="docutils literal notranslate"><span class="pre">HttpHelper.token_path</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.tokens"><code class="docutils literal notranslate"><span class="pre">HttpHelper.tokens</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.update_tokens"><code class="docutils literal notranslate"><span class="pre">HttpHelper.update_tokens()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="codeforces_core.html#codeforces_core.httphelper.HttpHelper.websockets"><code class="docutils literal notranslate"><span class="pre">HttpHelper.websockets()</span></code></a></li>
 </ul>
@@ -620,7 +619,7 @@
 <li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.util.calc_tta"><code class="docutils literal notranslate"><span class="pre">calc_tta()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.util.pop_element"><code class="docutils literal notranslate"><span class="pre">pop_element()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.util.show_message"><code class="docutils literal notranslate"><span class="pre">show_message()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.util.soup_find_bs4Tag"><code class="docutils literal notranslate"><span class="pre">soup_find_bs4Tag()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.util.soup_find_bs4tag"><code class="docutils literal notranslate"><span class="pre">soup_find_bs4tag()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.util.soup_findall"><code class="docutils literal notranslate"><span class="pre">soup_findall()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="codeforces_core.html#codeforces_core.util.typedxpath"><code class="docutils literal notranslate"><span class="pre">typedxpath()</span></code></a></li>
 </ul>
@@ -651,14 +650,14 @@
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="dev/05_publish.html">
+          <a class="prev-page" href="dev/06_todo.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Publish</div>
+                <div class="title">TODO</div>
                 
               </div>
             </a>
@@ -686,7 +685,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=9f7ad1cf"></script>
+</div><script src="_static/documentation_options.js?v=26d9aa6b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

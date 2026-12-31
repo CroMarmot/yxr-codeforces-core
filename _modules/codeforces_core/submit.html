@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>codeforces_core.submit - yxr-codeforces-core 0.0.3.3 documentation</title>
+        <title>codeforces_core.submit - yxr-codeforces-core 0.0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">yxr-codeforces-core 0.0.3.3 documentation</div></a>
+      <a href="../../index.html"><div class="brand">yxr-codeforces-core 0.0.4.0 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.3.3 documentation</span>
+  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.4.0 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -208,6 +208,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../dev/03_lint.html">Lint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../dev/04_autotest.html">Auto Test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../dev/05_publish.html">Publish</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/06_todo.html">TODO</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../modules.html">yxr-codeforces-core</a><input aria-label="Toggle navigation of yxr-codeforces-core" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -250,9 +251,9 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for codeforces_core.submit</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">os</span><span class="w"> </span><span class="kn">import</span> <span class="n">path</span>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
@@ -260,7 +261,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.account</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_user_logged_in</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.aiohttp_helper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.kwargs</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_common_kwargs</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.url</span><span class="w"> </span><span class="kn">import</span> <span class="n">problem_url_parse</span>
 
@@ -270,7 +271,7 @@
 
 <div class="viewcode-block" id="async_submit">
 <a class="viewcode-back" href="../../zh/user/01_examples.html#codeforces_core.submit.async_submit">[docs]</a>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_submit</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_submit</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span>  <span class="c1"># noqa: PLR0911</span>
                        <span class="n">contest_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
                        <span class="n">level</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
                        <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
@@ -324,8 +325,8 @@
   <span class="k">if</span> <span class="ow">not</span> <span class="n">contest_id</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">level</span><span class="p">:</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"[!] Invalid contestID or level"</span><span class="p">)</span>
     <span class="k">return</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span>
-  <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">file_path</span><span class="p">):</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[!] File not found : </span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">to_thread</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">):</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"[!] File not found : </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">file_path</span><span class="p">)</span>
     <span class="k">return</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span>
 
   <span class="n">token</span> <span class="o">=</span> <span class="n">http</span><span class="o">.</span><span class="n">get_tokens</span><span class="p">()</span>
@@ -340,8 +341,9 @@
   <span class="n">url</span> <span class="o">=</span> <span class="s2">"/contest/</span><span class="si">{}</span><span class="s2">/problem/</span><span class="si">{}</span><span class="s2">?csrf_token=</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">contest_id</span><span class="p">,</span> <span class="n">level</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span> <span class="n">token</span><span class="p">[</span><span class="s2">"csrf"</span><span class="p">])</span>
   <span class="c1"># url = '/contest/{}/submit?csrf_token={}'.format(contest_id, token['csrf'])</span>
   <span class="n">form</span> <span class="o">=</span> <span class="n">http</span><span class="o">.</span><span class="n">create_form</span><span class="p">(</span><span class="n">submit_form</span><span class="p">)</span>
-  <span class="n">form</span><span class="o">.</span><span class="n">add_field</span><span class="p">(</span><span class="s2">"sourceFile"</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"rb"</span><span class="p">),</span> <span class="n">filename</span><span class="o">=</span><span class="n">file_path</span><span class="p">)</span>
-  <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">submit_form</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+  <span class="n">source</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">to_thread</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">)</span>
+  <span class="n">form</span><span class="o">.</span><span class="n">add_field</span><span class="p">(</span><span class="s2">"sourceFile"</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">filename</span><span class="o">=</span><span class="n">file_path</span><span class="p">)</span>
+  <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="s2">,</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">submit_form</span><span class="p">)</span>
   <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_post</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">form</span><span class="p">)</span>  <span class="c1"># 正常是 302 -&gt; https://codeforces.com/contest/&lt;contest id&gt;/my</span>
   <span class="k">if</span> <span class="ow">not</span> <span class="n">is_user_logged_in</span><span class="p">(</span><span class="n">resp</span><span class="p">):</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Login required"</span><span class="p">)</span>
@@ -350,11 +352,11 @@
   <span class="c1"># 重复提交</span>
   <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">typedxpath</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s1">'.//span[@class="error for__sourceFile"]'</span><span class="p">):</span>
     <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">text</span> <span class="o">==</span> <span class="s2">"You have submitted exactly the same code before"</span><span class="p">:</span>
-      <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"[!] "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+      <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"[!] </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
       <span class="k">return</span> <span class="s2">""</span><span class="p">,</span> <span class="n">resp</span>
   <span class="c1"># 可能是 langid 不对!!</span>
   <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">typedxpath</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s1">'.//span[@class="error for__programTypeId"]'</span><span class="p">):</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"[!] "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"[!] </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">text</span> <span class="o">==</span> <span class="s2">"Choose valid language"</span><span class="p">:</span>
       <span class="n">help_text</span> <span class="o">=</span> <span class="s2">"""</span>
 <span class="s2">            Language ID error:</span>
@@ -383,7 +385,7 @@
 
 <div class="viewcode-block" id="SubmissionStatus">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.submit.SubmissionStatus">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SubmissionStatus</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SubmissionStatus</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
   <span class="n">PENDING</span> <span class="o">=</span> <span class="s2">"PENDING"</span>
   <span class="n">RUNNING</span> <span class="o">=</span> <span class="s2">"RUNNING"</span>
   <span class="n">AC</span> <span class="o">=</span> <span class="s2">"AC"</span>
@@ -399,9 +401,10 @@
 
 
 
+<span class="c1"># 部分字符串是 Codeforces 在节日活动期间替换显示的判决文案（如新年），并非拼写错误</span>
 <div class="viewcode-block" id="parse_page_verdict">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.submit.parse_page_verdict">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">parse_page_verdict</span><span class="p">(</span><span class="n">verdict</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionStatus</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_page_verdict</span><span class="p">(</span><span class="n">verdict</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionStatus</span><span class="p">:</span>  <span class="c1"># noqa: C901, PLR0911</span>
   <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"Running"</span><span class="p">,</span> <span class="s2">"Loading presents for flight"</span><span class="p">,</span> <span class="s2">"Loading presents onto the sleigh"</span><span class="p">)):</span>
     <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RUNNING</span>
   <span class="k">if</span> <span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"In queue"</span><span class="p">,</span> <span class="s2">"Gifts are on the way"</span><span class="p">)):</span>
@@ -430,7 +433,7 @@
 
 <div class="viewcode-block" id="parse_ws_msg">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.submit.parse_ws_msg">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">parse_ws_msg</span><span class="p">(</span><span class="n">msg</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionStatus</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_ws_msg</span><span class="p">(</span><span class="n">msg</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionStatus</span><span class="p">:</span>  <span class="c1"># noqa: C901, PLR0911</span>
   <span class="k">if</span> <span class="n">msg</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"TESTING"</span><span class="p">,</span> <span class="s2">"RUNNING"</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RUNNING</span>
   <span class="k">if</span> <span class="n">msg</span> <span class="o">==</span> <span class="s2">"SUBMITTED"</span><span class="p">:</span>
@@ -530,9 +533,10 @@
 
 
 <span class="c1"># TODO 两个不同的ws(公共的和针对题目的) 似乎返回结构不同</span>
+<span class="c1"># websocket 推送的 JSON 载荷结构动态，无法精确建模</span>
 <div class="viewcode-block" id="transform_submission">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.submit.transform_submission">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">transform_submission</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionWSResult</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">transform_submission</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionWSResult</span><span class="p">:</span>  <span class="c1"># noqa: ANN401</span>
   <span class="n">d</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"text"</span><span class="p">][</span><span class="s2">"d"</span><span class="p">]</span>
   <span class="n">msg</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>
   <span class="k">return</span> <span class="n">SubmissionWSResult</span><span class="p">(</span>
@@ -565,7 +569,7 @@
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.submit.display_contest_ws">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">display_contest_ws</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">SubmissionWSResult</span><span class="p">]:</span>
   <span class="n">parsed_data</span> <span class="o">=</span> <span class="n">transform_submission</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-  <span class="nb">print</span><span class="p">(</span><span class="n">parsed_data</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">parsed_data</span><span class="p">)</span>  <span class="c1"># noqa: T201</span>
   <span class="k">if</span> <span class="n">parsed_data</span><span class="o">.</span><span class="n">msg</span> <span class="o">!=</span> <span class="s2">"TESTING"</span><span class="p">:</span>
     <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="n">parsed_data</span>
   <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="n">parsed_data</span></div>
@@ -602,7 +606,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=9f7ad1cf"></script>
+</div><script src="../../_static/documentation_options.js?v=26d9aa6b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

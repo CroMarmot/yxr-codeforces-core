@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>codeforces_core.contest_list - yxr-codeforces-core 0.0.3.3 documentation</title>
+        <title>codeforces_core.contest_list - yxr-codeforces-core 0.0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">yxr-codeforces-core 0.0.3.3 documentation</div></a>
+      <a href="../../index.html"><div class="brand">yxr-codeforces-core 0.0.4.0 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.3.3 documentation</span>
+  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.4.0 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -208,6 +208,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../dev/03_lint.html">Lint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../dev/04_autotest.html">Auto Test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../dev/05_publish.html">Publish</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dev/06_todo.html">TODO</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../modules.html">yxr-codeforces-core</a><input aria-label="Toggle navigation of yxr-codeforces-core" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -250,16 +251,17 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for codeforces_core.contest_list</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">bs4</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">bs4</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeautifulSoup</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.interfaces.aiohttp_helper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.kwargs</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_common_kwargs</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">soup_findall</span>
 
@@ -306,13 +308,13 @@
 
 
 
-<span class="c1"># 获取已经解决的 统计</span>
+<span class="c1"># 获取已解决题目统计：原始响应写入 solved_path，返回解析后的 JSON</span>
 <div class="viewcode-block" id="async_solved_count">
 <a class="viewcode-back" href="../../codeforces_core.html#codeforces_core.contest_list.async_solved_count">[docs]</a>
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_solved_count</span><span class="p">(</span><span class="n">http</span><span class="p">:</span> <span class="n">AioHttpHelperInterface</span><span class="p">,</span> <span class="n">solved_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">object</span><span class="p">:</span>
   <span class="n">solved_string</span> <span class="o">=</span> <span class="k">await</span> <span class="n">http</span><span class="o">.</span><span class="n">async_post</span><span class="p">(</span><span class="s2">"/data/contests"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"action"</span><span class="p">:</span> <span class="s2">"getSolvedProblemCountsByContest"</span><span class="p">},</span> <span class="n">csrf</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
   <span class="n">solved_json</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">solved_string</span><span class="p">)</span>
-  <span class="n">Path</span><span class="p">(</span><span class="n">solved_path</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">solved_string</span><span class="p">)</span>
+  <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">to_thread</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">solved_path</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">,</span> <span class="n">solved_string</span><span class="p">)</span>
   <span class="k">return</span> <span class="n">solved_json</span></div>
 
 
@@ -334,7 +336,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">is_contest_running</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="n">ContestListItem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
   <span class="n">start</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">start</span>
   <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">ddhhmm2seconds</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">length</span><span class="p">)</span>
-  <span class="n">now</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">timestamp</span><span class="p">())</span>  <span class="c1"># local time zone</span>
+  <span class="n">now</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span><span class="o">.</span><span class="n">timestamp</span><span class="p">())</span>
   <span class="k">return</span> <span class="n">now</span> <span class="o">&gt;=</span> <span class="n">start</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">&lt;</span> <span class="n">end</span></div>
 
 
@@ -401,8 +403,8 @@
               <span class="n">upcoming</span><span class="o">=</span><span class="n">upcoming</span><span class="p">,</span>
               <span class="n">Div</span><span class="o">=</span><span class="n">parse_div</span><span class="p">(</span><span class="n">title</span><span class="p">),</span>
           <span class="p">))</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-      <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+      <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"failed to parse contest row"</span><span class="p">)</span>
   <span class="k">return</span> <span class="n">contests</span></div>
 
 
@@ -499,7 +501,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=9f7ad1cf"></script>
+</div><script src="../../_static/documentation_options.js?v=26d9aa6b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

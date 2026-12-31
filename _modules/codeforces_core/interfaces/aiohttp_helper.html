@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>codeforces_core.interfaces.AioHttpHelper - yxr-codeforces-core 0.0.3.3 documentation</title>
+        <title>codeforces_core.interfaces.aiohttp_helper - yxr-codeforces-core 0.0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../index.html"><div class="brand">yxr-codeforces-core 0.0.3.3 documentation</div></a>
+      <a href="../../../index.html"><div class="brand">yxr-codeforces-core 0.0.4.0 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../index.html">
   
-  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.3.3 documentation</span>
+  <span class="sidebar-brand-text">yxr-codeforces-core 0.0.4.0 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -208,6 +208,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../dev/03_lint.html">Lint</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../dev/04_autotest.html">Auto Test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../dev/05_publish.html">Publish</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../dev/06_todo.html">TODO</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../modules.html">yxr-codeforces-core</a><input aria-label="Toggle navigation of yxr-codeforces-core" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -249,7 +250,7 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <h1>Source code for codeforces_core.interfaces.AioHttpHelper</h1><div class="highlight"><pre>
+          <h1>Source code for codeforces_core.interfaces.aiohttp_helper</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">abstractmethod</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span><span class="p">,</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Protocol</span>
@@ -258,65 +259,66 @@
 
 
 <div class="viewcode-block" id="AioHttpHelperInterface">
-<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.AioHttpHelper.AioHttpHelperInterface">[docs]</a>
+<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.aiohttp_helper.AioHttpHelperInterface">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AioHttpHelperInterface</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
 
 <div class="viewcode-block" id="AioHttpHelperInterface.create_form">
-<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.AioHttpHelper.AioHttpHelperInterface.create_form">[docs]</a>
+<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.aiohttp_helper.AioHttpHelperInterface.create_form">[docs]</a>
   <span class="nd">@abstractmethod</span>
   <span class="k">def</span><span class="w"> </span><span class="nf">create_form</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">form_data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">aiohttp</span><span class="o">.</span><span class="n">FormData</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="AioHttpHelperInterface.async_get">
-<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.AioHttpHelper.AioHttpHelperInterface.async_get">[docs]</a>
+<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.aiohttp_helper.AioHttpHelperInterface.async_get">[docs]</a>
   <span class="nd">@abstractmethod</span>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">csrf</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="AioHttpHelperInterface.async_post">
-<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.AioHttpHelper.AioHttpHelperInterface.async_post">[docs]</a>
+<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.aiohttp_helper.AioHttpHelperInterface.async_post">[docs]</a>
   <span class="nd">@abstractmethod</span>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
                        <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
                        <span class="n">data</span><span class="p">:</span> <span class="n">aiohttp</span><span class="o">.</span><span class="n">FormData</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
                        <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                        <span class="n">csrf</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-                       <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+                       <span class="c1"># 透传 aiohttp 请求参数，类型无法精确描述</span>
+                       <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>  <span class="c1"># noqa: ANN401</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="AioHttpHelperInterface.update_tokens">
-<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.AioHttpHelper.AioHttpHelperInterface.update_tokens">[docs]</a>
+<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.aiohttp_helper.AioHttpHelperInterface.update_tokens">[docs]</a>
   <span class="nd">@abstractmethod</span>
   <span class="k">def</span><span class="w"> </span><span class="nf">update_tokens</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">csrf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">ftaa</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">bfaa</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">uc</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">usmc</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="AioHttpHelperInterface.open_session">
-<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.AioHttpHelper.AioHttpHelperInterface.open_session">[docs]</a>
+<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.aiohttp_helper.AioHttpHelperInterface.open_session">[docs]</a>
   <span class="nd">@abstractmethod</span>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">open_session</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">aiohttp</span><span class="o">.</span><span class="n">ClientSession</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="AioHttpHelperInterface.get_tokens">
-<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.AioHttpHelper.AioHttpHelperInterface.get_tokens">[docs]</a>
+<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.aiohttp_helper.AioHttpHelperInterface.get_tokens">[docs]</a>
   <span class="nd">@abstractmethod</span>
   <span class="k">def</span><span class="w"> </span><span class="nf">get_tokens</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="AioHttpHelperInterface.get_cookie">
-<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.AioHttpHelper.AioHttpHelperInterface.get_cookie">[docs]</a>
+<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.aiohttp_helper.AioHttpHelperInterface.get_cookie">[docs]</a>
   <span class="nd">@abstractmethod</span>
   <span class="k">def</span><span class="w"> </span><span class="nf">get_cookie</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="AioHttpHelperInterface.close_session">
-<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.AioHttpHelper.AioHttpHelperInterface.close_session">[docs]</a>
+<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.aiohttp_helper.AioHttpHelperInterface.close_session">[docs]</a>
   <span class="nd">@abstractmethod</span>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">close_session</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
@@ -324,7 +326,7 @@
 
   <span class="c1"># TODO move call back out</span>
 <div class="viewcode-block" id="AioHttpHelperInterface.websockets">
-<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.AioHttpHelper.AioHttpHelperInterface.websockets">[docs]</a>
+<a class="viewcode-back" href="../../../codeforces_core.interfaces.html#codeforces_core.interfaces.aiohttp_helper.AioHttpHelperInterface.websockets">[docs]</a>
   <span class="nd">@abstractmethod</span>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">websockets</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">callback</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span>
@@ -364,7 +366,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=9f7ad1cf"></script>
+</div><script src="../../../_static/documentation_options.js?v=26d9aa6b"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
