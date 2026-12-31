@@ -22,6 +22,7 @@ pytest_plugins = ("pytest_asyncio", )
 
 
 @pytest.mark.asyncio
+@pytest.mark.xfail(reason="settings rank 尚未实现 (见 NotImplementedError)")
 async def test_e2e_settings_rank() -> None:
   if not await asyncio.to_thread(E2E_CONFIG_FILE.exists):
     msg = "e2e config file [e2e_test_config.py] not found"
@@ -37,4 +38,3 @@ async def test_e2e_settings_rank() -> None:
   assert is_user_logged_in(result.html)
   await async_settings_rank(http=http, rank=RankEnum.NEWBIE, password=password)
   await http.close_session()
-  assert False

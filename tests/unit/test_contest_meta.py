@@ -1,7 +1,7 @@
 import pytest
 
 from codeforces_core.contest_meta import E_STATUS, async_contest_meta
-from tests.helper.MockAioHttpHelper import MockAioHttpHelper
+from tests.helper.mock_aiohttp_helper import MockAioHttpHelper
 
 pytest_plugins = ("pytest_asyncio", )
 

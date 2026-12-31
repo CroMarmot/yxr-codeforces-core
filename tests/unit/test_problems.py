@@ -1,7 +1,7 @@
 import pytest
 
 from codeforces_core.problems import async_problems
-from tests.helper.MockAioHttpHelper import MockAioHttpHelper
+from tests.helper.mock_aiohttp_helper import MockAioHttpHelper
 
 pytest_plugins = ("pytest_asyncio", )
 

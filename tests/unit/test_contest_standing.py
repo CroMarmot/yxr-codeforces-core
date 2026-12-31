@@ -1,7 +1,7 @@
 import pytest
 
 from codeforces_core.contest_standing import async_common_standing, async_friends_standing
-from tests.helper.MockAioHttpHelper import MockAioHttpHelper
+from tests.helper.mock_aiohttp_helper import MockAioHttpHelper
 
 pytest_plugins = ("pytest_asyncio", )
 

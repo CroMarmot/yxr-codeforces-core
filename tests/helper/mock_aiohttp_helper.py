@@ -4,8 +4,9 @@ from collections.abc import AsyncIterator, Callable
 from typing import Any
 
 import aiohttp
+import pytest
 
-from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
+from codeforces_core.interfaces.aiohttp_helper import AioHttpHelperInterface
 from tests.constant import test_dir
 
 # The key is regex str instead of str
@@ -60,8 +61,7 @@ class MockAioHttpHelper(AioHttpHelperInterface):
         with path.open() as f:
           return f.read()
     # No url matched
-    print(url)
-    assert (False)
+    pytest.fail(f"unmatched GET url: {url}")
 
   async def async_post(self, url: str, data: dict[str, Any]) -> str:
     if BEFORE_ASYNC_POST in self.listeners:
@@ -74,8 +74,7 @@ class MockAioHttpHelper(AioHttpHelperInterface):
         with path.open() as f:
           return f.read()
     # No url matched
-    print("POST", url)
-    assert (False)
+    pytest.fail(f"unmatched POST url: {url}")
 
   def update_tokens(self, csrf: str, ftaa: str, bfaa: str, uc: str, usmc: str) -> None:
     if BEFORE_UPDATE_TOKENS in self.listeners:
@@ -116,7 +115,7 @@ class MockAioHttpHelper(AioHttpHelperInterface):
       form.add_field(k, v)
     return form
 
-  def get_cookie(self, host: str, key: str) -> str | None:
+  def get_cookie(self, _host: str, _key: str) -> str | None:
     return ""
 
   async def websockets(self, url: str, callback: Callable[[Any], tuple[bool, Any]]) -> AsyncIterator[Any]:
@@ -134,8 +133,7 @@ class MockAioHttpHelper(AioHttpHelperInterface):
                 return
             return
       # No url matched
-      print("POST", url)
-      assert (False)
+      pytest.fail(f"unmatched websocket url: {url}")
     except Exception:
       # session closed?
       return
