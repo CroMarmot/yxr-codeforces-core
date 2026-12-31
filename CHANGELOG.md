@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.4.0 - 2027.01
+
+- Require Python 3.11+ and migrate lint tooling from yapf to ruff
+- Breaking: rename `E_STATUS` to `ContestProblemStatus`, `parseStandingHtml` to `parse_standing_html`, `soup_find_bs4Tag` to `soup_find_bs4tag`, and `AioHttpHelper.py` to `aiohttp_helper.py`
+- Fix RCPC cookie handling, async sleep, type annotations and logging; add comments for non-obvious behavior
+
 ## 0.0.3.3 - 2026.12
 
 - Map Codeforces testing verdict `Loading presents for flight ...` to `SubmissionStatus.RUNNING`
