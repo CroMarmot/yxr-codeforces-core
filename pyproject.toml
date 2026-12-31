@@ -89,7 +89,17 @@ target-version = "py311"
 quote-style = "single"
 
 [tool.ruff.lint]
-ignore = ["E741"]
+select = ["ALL"]
+ignore = [
+  # 保留简短局部变量名
+  "E741",
+  # 文档注释风格冲突规则
+  "D203",
+  "D212",
+  # 与 ruff formatter 冲突
+  "COM812",
+  "ISC001",
+]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E712"]
