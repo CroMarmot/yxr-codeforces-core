@@ -1,6 +1,6 @@
 import pytest
 
-from codeforces_core.contest_meta import E_STATUS, async_contest_meta
+from codeforces_core.contest_meta import ContestProblemStatus, async_contest_meta
 from tests.helper.mock_aiohttp_helper import MockAioHttpHelper
 
 pytest_plugins = ("pytest_asyncio", )
@@ -21,7 +21,7 @@ async def test_async_contest_meta() -> None:
   assert result.problems[0].url == "/contest/1779/problem/A"
   assert result.problems[0].name == "Hall of Fame"
   assert result.problems[0].passed == "21412"
-  assert result.problems[0].status == E_STATUS.AC
+  assert result.problems[0].status == ContestProblemStatus.AC
   assert result.problems[0].time_limit_msec == 1000
   assert result.problems[0].memory_limit_kb == 256000
   assert result.problems[0].contest_id == "1779"
@@ -30,7 +30,7 @@ async def test_async_contest_meta() -> None:
   assert result.problems[4].url == "/contest/1779/problem/E"
   assert result.problems[4].name == "Anya's Simultaneous Exhibition"
   assert result.problems[4].passed == "1437"
-  assert result.problems[4].status == E_STATUS.NOT_SUBMITTED
+  assert result.problems[4].status == ContestProblemStatus.NOT_SUBMITTED
   assert result.problems[4].time_limit_msec == 1000
   assert result.problems[4].memory_limit_kb == 256000
   assert result.problems[4].contest_id == "1779"

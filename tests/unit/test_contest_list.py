@@ -8,7 +8,7 @@ pytest_plugins = ("pytest_asyncio", )
 
 
 @pytest.mark.asyncio
-async def test_async_contest_list() -> None:
+async def test_async_contest_list() -> None:  # noqa: PLR0915
   mahh = MockAioHttpHelper()
 
   result = await async_contest_list(mahh)
