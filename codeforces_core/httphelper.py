@@ -206,7 +206,7 @@ class HttpHelper(AioHttpHelperInterface):
     doc = html.fromstring(html_data)
     aesmin = cast("list[_Element]", doc.xpath(".//script[@type='text/javascript' and @src='/aes.min.js']"))
     if len(aesmin) > 0:
-      print("[+] RCPC redirection detected")
+      self.logger.debug("[+] RCPC redirection detected")
       js = cast("list[_Element]", doc.xpath(".//script[not(@type)]"))
       if len(js) == 0:
         msg = "RCPC script not found"

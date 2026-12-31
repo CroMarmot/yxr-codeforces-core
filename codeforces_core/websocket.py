@@ -10,7 +10,7 @@ from .submit import SubmissionWSResult
 
 # return (end watch?, transform result)
 def display_ws(result: object) -> tuple[bool, object]:
-  print(result)
+  print(result)  # noqa: T201
   return False, result
 
 

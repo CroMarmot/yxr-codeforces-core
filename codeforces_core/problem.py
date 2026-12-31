@@ -81,19 +81,19 @@ async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: st
   match_groups = soup.find("div", attrs={"class": "title"})
   if not isinstance(match_groups, bs4.Tag):
     msg = "problem title div not found"
-    raise ValueError(msg)
+    raise TypeError(msg)
   problem.title = str(match_groups.string)[2:].strip(" \r\n")
 
   match_groups = soup.find(name="div", attrs={"class": "time-limit"})
   if not isinstance(match_groups, bs4.Tag):
     msg = "time-limit div not found"
-    raise ValueError(msg)
+    raise TypeError(msg)
   problem.time_limit = str(match_groups.contents[-1]).strip()
 
   match_groups = soup.find(name="div", attrs={"class": "memory-limit"})
   if not isinstance(match_groups, bs4.Tag):
     msg = "memory-limit div not found"
-    raise ValueError(msg)
+    raise TypeError(msg)
   problem.mem_limit = str(match_groups.contents[-1]).strip()
 
   match_groups = soup.find(name="div", attrs={"class": "problem-statement"})
@@ -103,7 +103,7 @@ async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: st
   match_groups = soup.find(name="div", attrs={"class": "sample-test"})
   if not isinstance(match_groups, bs4.Tag):
     msg = "sample-test div not found"
-    raise ValueError(msg)
+    raise TypeError(msg)
   problem.test_cases.clear()
   if match_groups:
     test_case_inputs = match_groups.find_all(name="div", attrs={"class": "input"})

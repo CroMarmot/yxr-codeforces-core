@@ -284,7 +284,7 @@ def transform_submission(data: Any) -> SubmissionWSResult:
 # return (end watch?, transform result)
 def display_contest_ws(result: object) -> tuple[bool, SubmissionWSResult]:
   parsed_data = transform_submission(result)
-  print(parsed_data)
+  print(parsed_data)  # noqa: T201
   if parsed_data.msg != "TESTING":
     return True, parsed_data
   return False, parsed_data
