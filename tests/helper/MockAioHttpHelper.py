@@ -1,5 +1,4 @@
 import asyncio
-import os
 import re
 from collections.abc import AsyncIterator, Callable
 from typing import Any
@@ -58,8 +57,8 @@ class MockAioHttpHelper(AioHttpHelperInterface):
 
     for k, v in GET_MOCK_LIST.items():
       if re.match(k, url):
-        path = os.path.join(test_dir, "unit/mock", v)
-        with open(path) as f:
+        path = test_dir / "unit/mock" / v
+        with path.open() as f:
           return f.read()
     # No url matched
     print(url)
@@ -72,8 +71,8 @@ class MockAioHttpHelper(AioHttpHelperInterface):
 
     for k, v in POST_MOCK_LIST.items():
       if re.match(k, url):
-        path = os.path.join(test_dir, "unit/mock", v)
-        with open(path) as f:
+        path = test_dir / "unit/mock" / v
+        with path.open() as f:
           return f.read()
     # No url matched
     print("POST", url)
@@ -125,8 +124,8 @@ class MockAioHttpHelper(AioHttpHelperInterface):
     try:
       for k, v in WS_MOCK_LIST.items():
         if re.match(k, url):
-          path = os.path.join(test_dir, "unit/mock", v)
-          with open(path) as f:
+          path = test_dir / "unit/mock" / v
+          with path.open() as f:
             lines = f.readlines()
             for line in lines:
               endwatch, obj = callback(line)

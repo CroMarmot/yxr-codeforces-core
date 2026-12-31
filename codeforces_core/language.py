@@ -11,7 +11,7 @@ class Lang(BaseModel):
   value: str
 
 
-async def async_language(http: AioHttpHelperInterface, **kw: object) -> list[Lang]:
+async def async_language(http: AioHttpHelperInterface) -> list[Lang]:
   """
   This method will use ``http`` to request ``/problemset/submit``, and parse language options
 

@@ -1,7 +1,7 @@
 import json
 import re
 from datetime import datetime, timedelta
-from typing import Any
+from pathlib import Path
 
 import bs4
 from bs4 import BeautifulSoup
@@ -46,10 +46,10 @@ def parse_div(title: str) -> list[str]:
 
 
 # 获取已经解决的 统计
-async def async_solved_count(http: AioHttpHelperInterface, solved_path: str) -> Any:
+async def async_solved_count(http: AioHttpHelperInterface, solved_path: str) -> object:
   solved_string = await http.async_post("/data/contests", {"action": "getSolvedProblemCountsByContest"}, csrf=True)
   solved_json = json.loads(solved_string)
-  open(solved_path, "w").write(solved_string)
+  Path(solved_path).write_text(solved_string)
   return solved_json
 
 

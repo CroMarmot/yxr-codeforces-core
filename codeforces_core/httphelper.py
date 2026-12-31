@@ -4,6 +4,7 @@ import re
 from collections.abc import AsyncIterator, Callable
 from http import HTTPStatus
 from os import path
+from pathlib import Path
 from typing import Any, cast
 
 import aiohttp
@@ -74,7 +75,7 @@ class HttpHelper(AioHttpHelperInterface):
   @staticmethod
   def load_tokens(token_path: str) -> dict[str, Any]:
     if token_path and path.isfile(token_path):
-      with open(token_path) as f:
+      with Path(token_path).open() as f:
         return json.load(f)
     return {}
 
@@ -107,7 +108,7 @@ class HttpHelper(AioHttpHelperInterface):
   def update_tokens(self, csrf: str, ftaa: str, bfaa: str, uc: str, usmc: str) -> None:
     self.tokens = {"csrf": csrf[:32], "ftaa": ftaa, "bfaa": bfaa, "uc": uc, "usmc": usmc}
     if self.token_path:
-      with open(self.token_path, "w") as f:
+      with Path(self.token_path).open("w") as f:
         json.dump(self.tokens, f)
 
   async def async_get(self,
@@ -148,7 +149,7 @@ class HttpHelper(AioHttpHelperInterface):
 
   async def async_post(self,
                        url: str,
-                       data: Any,
+                       data: aiohttp.FormData | dict[str, str],
                        headers: dict[str, str] | None = default_headers,
                        csrf: bool = False,
                        **kwargs: Any) -> str:

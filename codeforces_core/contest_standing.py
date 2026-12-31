@@ -91,7 +91,7 @@ def parseStandingHtml(html: str) -> Standing:
   return Standing(head=h, rows=rows)
 
 
-async def async_friends_standing(http: AioHttpHelperInterface, contest_id: str, **kw: object) -> Standing:
+async def async_friends_standing(http: AioHttpHelperInterface, contest_id: str) -> Standing:
   """
   This method will use ``http`` to request ``/contest/<contest_id>/standings/friends/true``, and parse to struct result
 
@@ -130,10 +130,7 @@ async def async_friends_standing(http: AioHttpHelperInterface, contest_id: str, 
   return result
 
 
-async def async_common_standing(http: AioHttpHelperInterface,
-                                contest_id: str,
-                                page: str = "1",
-                                **kw: object) -> Standing:
+async def async_common_standing(http: AioHttpHelperInterface, contest_id: str, page: str = "1") -> Standing:
   """
   This method will use ``http`` to request ``/contest/<contest_id>/standings/page/<page>``, and parse to struct result
 

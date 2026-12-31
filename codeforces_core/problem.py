@@ -44,7 +44,7 @@ class ParseProblemResult(BaseModel):
   file_path: str = ""
 
 
-async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: str, **kw: object) -> ParseProblemResult:
+async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: str) -> ParseProblemResult:
   """
   This method will use ``http`` to request ``/contest/<contest_id>/problems``, and parse to struct result
 

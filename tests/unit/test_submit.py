@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import aiohttp
 import pytest
@@ -49,7 +50,7 @@ async def test_submit() -> None:
 
   mahh.add_listener(BEFORE_OPEN_SESSION, check_get_tokens)
 
-  def check_async_post(url: str, data: aiohttp.formdata.FormData) -> None:
+  def check_async_post(url: str, _data: aiohttp.formdata.FormData) -> None:
     assert (url == "/contest/1777/problem/F?csrf_token=mock_csrf")
     # TODO cover form data
     # print(data._fields)
@@ -133,7 +134,7 @@ def test_transform_submission() -> None:
 
 
 def test_page_status() -> None:
-  with open("tests/unit/mock/contest_1777_submission.html") as f:
+  with Path("tests/unit/mock/contest_1777_submission.html").open() as f:
     results = parse_submit_status(f.read())
   assert results[0].verdict == "Accepted"
   assert results[0].status == SubmissionStatus.AC

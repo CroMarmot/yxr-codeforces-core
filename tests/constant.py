@@ -1,7 +1,7 @@
-import os
+from pathlib import Path
 
-test_dir = os.path.dirname(os.path.realpath(__file__))
+test_dir = Path(__file__).resolve().parent
 
 
-def mock_file(filename: str) -> str:
-  return os.path.join(test_dir, "unit/mock", filename)
+def mock_file(filename: str) -> Path:
+  return test_dir / "unit/mock" / filename

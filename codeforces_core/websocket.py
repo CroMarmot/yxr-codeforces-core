@@ -9,7 +9,7 @@ from .submit import SubmissionWSResult
 
 
 # return (end watch?, transform result)
-def display_ws(result: Any) -> tuple[bool, Any]:
+def display_ws(result: object) -> tuple[bool, object]:
   print(result)
   return False, result
 

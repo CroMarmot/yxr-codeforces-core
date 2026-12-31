@@ -1,5 +1,3 @@
-import os
-
 import pytest
 
 from codeforces_core.contest_list import CodeforcesUser, async_contest_list, parse_contest_list_page
@@ -89,7 +87,7 @@ async def test_async_contest_list() -> None:
 
 @pytest.mark.asyncio
 async def test_async_contest_list2() -> None:
-  with open(mock_file("contests_2.html")) as f:
+  with mock_file("contests_2.html").open() as f:
     html_str = f.read()
 
   result = parse_contest_list_page(html_str)
@@ -121,8 +119,8 @@ async def test_async_contest_list2() -> None:
 
 
 def test_contest_list_page_18() -> None:
-  path = os.path.join(test_dir, "unit/mock", "contest_list_18.html")
-  with open(path) as f:
+  path = test_dir / "unit/mock" / "contest_list_18.html"
+  with path.open() as f:
     html = f.read()
     res = parse_contest_list_page(html)
     for r in res.history:

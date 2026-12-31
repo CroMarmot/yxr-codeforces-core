@@ -1,6 +1,7 @@
 from collections import defaultdict
 from enum import Enum
 from os import path
+from pathlib import Path
 from typing import Any
 
 from lxml import html
@@ -85,7 +86,7 @@ async def async_submit(http: AioHttpHelperInterface,
   url = "/contest/{}/problem/{}?csrf_token={}".format(contest_id, level.upper(), token["csrf"])
   # url = '/contest/{}/submit?csrf_token={}'.format(contest_id, token['csrf'])
   form = http.create_form(submit_form)
-  form.add_field("sourceFile", open(file_path, "rb"), filename=file_path)
+  form.add_field("sourceFile", Path(file_path).open("rb"), filename=file_path)
   logger.debug(f"{url},{submit_form}")
   resp = await http.async_post(url, form)  # 正常是 302 -> https://codeforces.com/contest/<contest id>/my
   if not is_user_logged_in(resp):
@@ -228,8 +229,7 @@ def parse_submit_status(html_page: str) -> list[SubmissionPageResult]:
 
 
 async def async_fetch_submission_page(http: AioHttpHelperInterface,
-                                      problem_url: str,
-                                      **kw: object) -> list[SubmissionPageResult]:
+                                      problem_url: str) -> list[SubmissionPageResult]:
   contest_id, problem_key = problem_url_parse(problem_url)
   # 正常是 302 -> https://codeforces.com/contest/<contest id>/my
   html_page = await http.async_get(f"/contest/{contest_id}/my")
@@ -282,7 +282,7 @@ def transform_submission(data: Any) -> SubmissionWSResult:
 
 
 # return (end watch?, transform result)
-def display_contest_ws(result: Any) -> tuple[bool, Any]:
+def display_contest_ws(result: object) -> tuple[bool, SubmissionWSResult]:
   parsed_data = transform_submission(result)
   print(parsed_data)
   if parsed_data.msg != "TESTING":

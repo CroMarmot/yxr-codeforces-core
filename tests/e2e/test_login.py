@@ -15,7 +15,7 @@ except ImportError:
   handle = ""
   password = ""
 
-E2E_CONFIG_FILE = os.path.join(test_e2e_dir, "e2e_test_config.py")
+E2E_CONFIG_FILE = test_e2e_dir / "e2e_test_config.py"
 
 pytest_plugins = ("pytest_asyncio", )
 

@@ -18,7 +18,7 @@ class AioHttpHelperInterface(Protocol):
   @abstractmethod
   async def async_post(self,
                        url: str,
-                       data: Any,
+                       data: aiohttp.FormData | dict[str, str],
                        headers: dict[str, str] | None = None,
                        csrf: bool = False,
                        **kwargs: Any) -> str:

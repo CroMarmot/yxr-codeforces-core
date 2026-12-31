@@ -23,7 +23,7 @@ class RegisterResult(BaseModel):
 
 # TODO 统一参数命名
 # Take part as individual participant
-async def async_register(http: AioHttpHelperInterface, contest_id: str, **kw: object) -> RegisterResult:
+async def async_register(http: AioHttpHelperInterface, contest_id: str) -> RegisterResult:
   """
   This method will use ``http`` for register request, you need login before
 

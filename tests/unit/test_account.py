@@ -49,7 +49,7 @@ async def test_async_login() -> None:
 
   mahh.add_listener(BEFORE_ASYNC_POST, async_post_checker)
 
-  def update_token_checker(csrf: str, ftaa: str, bfaa: str, uc: str, usmc: str) -> None:
+  def update_token_checker(csrf: str, _ftaa: str, _bfaa: str, uc: str, usmc: str) -> None:
     assert csrf == "1f6e9a1ae9fab8aeed525b0f8a19881b"  # 来自登录前
     # assert ftaa is random
     # assert bfaa is random
