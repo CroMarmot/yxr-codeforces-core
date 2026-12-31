@@ -13,6 +13,7 @@ Menu
     03_lint
     04_autotest
     05_publish
+    06_todo
 
 Lib in use
 ----------
