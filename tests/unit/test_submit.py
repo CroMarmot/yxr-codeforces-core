@@ -12,7 +12,6 @@ from codeforces_core.submit import (
   parse_ws_msg,
   transform_submission,
 )
-
 from tests.helper.MockAioHttpHelper import BEFORE_ASYNC_POST, BEFORE_OPEN_SESSION, MockAioHttpHelper
 
 # 原版

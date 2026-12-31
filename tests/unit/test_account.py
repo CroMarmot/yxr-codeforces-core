@@ -1,7 +1,6 @@
 import pytest
 
 from codeforces_core.account import async_login, extract_channel, is_user_logged_in
-
 from tests.helper.MockAioHttpHelper import BEFORE_ASYNC_GET, BEFORE_ASYNC_POST, BEFORE_UPDATE_TOKENS, MockAioHttpHelper
 
 

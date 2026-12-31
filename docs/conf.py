@@ -5,18 +5,27 @@
 
 # -- Path setup --------------------------------------------------------------
 
-from pathlib import Path
+from __future__ import annotations
+
 import sys
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+  from docutils import nodes
+  from sphinx.application import Sphinx
+  from sphinx.environment import BuildEnvironment
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 # -- Project information -----------------------------------------------------
 
-project = 'yxr-codeforces-core'
-copyright = '2023, YeXiaoRain'
-author = 'YeXiaoRain'
+project = "yxr-codeforces-core"
+copyright = "2023, YeXiaoRain"
+author = "YeXiaoRain"
 from codeforces_core import __version__
+
 release = __version__
 
 
@@ -31,15 +40,15 @@ extensions = [
 ]
 autosectionlabel_prefix_document = True
 
-templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'tests', 'steup.py']
+templates_path = ["_templates"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "tests", "steup.py"]
 
 
 # -- Options for HTML output -------------------------------------------------
 
-html_theme = 'furo'
-html_static_path = ['_static']
-html_css_files = ['custom.css']
+html_theme = "furo"
+html_static_path = ["_static"]
+html_css_files = ["custom.css"]
 
 # 侧边栏加入语言切换入口
 html_sidebars = {
@@ -56,12 +65,12 @@ html_sidebars = {
 }
 
 
-def _compute_relations(root_doc, env):
+def _compute_relations(root_doc: str, env: BuildEnvironment) -> dict[str, tuple[str | None, str | None, str | None]]:
   # 按 zh/index 的目录顺序计算 上一页/下一页 关系
   order = []
   visited = set()
 
-  def walk(parent, docname):
+  def walk(parent: str | None, docname: str) -> None:
     if docname in visited:
       return
     visited.add(docname)
@@ -78,11 +87,17 @@ def _compute_relations(root_doc, env):
   return relations
 
 
-def _setup_language_navigation(app):
+def _setup_language_navigation(app: Sphinx) -> None:
   from sphinx import addnodes
   from sphinx.environment.adapters.toctree import TocTree
 
-  def set_zh_toctree(app, pagename, templatename, context, doctree):
+  def set_zh_toctree(
+      app: Sphinx,
+      pagename: str,
+      templatename: str,
+      context: dict[str, object],
+      doctree: nodes.document,
+  ) -> None:
     # 中文页面使用 zh/index 的目录树，避免侧边栏混入英文目录
     if not pagename.startswith("zh/"):
       return
@@ -130,5 +145,5 @@ def _setup_language_navigation(app):
   app.connect("html-page-context", set_zh_toctree, priority=400)
 
 
-def setup(app):
+def setup(app: Sphinx) -> None:
   _setup_language_navigation(app)

@@ -1,7 +1,6 @@
 import pytest
 
 from codeforces_core.contest_list import CodeforcesUser, async_contest_list, parse_contest_list_page
-
 from tests.constant import mock_file, test_dir
 from tests.helper.MockAioHttpHelper import MockAioHttpHelper
 
