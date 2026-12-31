@@ -1,4 +1,4 @@
-import os
+import asyncio
 
 import pytest
 
@@ -22,7 +22,7 @@ pytest_plugins = ("pytest_asyncio", )
 
 @pytest.mark.asyncio
 async def test_e2e_login() -> None:
-  if not os.path.exists(E2E_CONFIG_FILE):
+  if not await asyncio.to_thread(E2E_CONFIG_FILE.exists):
     msg = "e2e config file [e2e_test_config.py] not found"
     raise Exception(msg)
 

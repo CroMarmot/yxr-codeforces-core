@@ -111,7 +111,7 @@ class HttpHelper(AioHttpHelperInterface):
       with Path(self.token_path).open("w") as f:
         json.dump(self.tokens, f)
 
-  async def async_get(self,
+  async def async_get(self,  # noqa: C901
                       url: str,
                       headers: dict[str, str] | None = None,
                       csrf: bool = False) -> str:
@@ -147,7 +147,7 @@ class HttpHelper(AioHttpHelperInterface):
       self.logger.error(e)
       return None
 
-  async def async_post(self,
+  async def async_post(self,  # noqa: C901
                        url: str,
                        data: aiohttp.FormData | dict[str, str],
                        headers: dict[str, str] | None = default_headers,

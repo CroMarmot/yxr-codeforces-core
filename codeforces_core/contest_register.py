@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 from typing import cast
 
 from lxml import html
@@ -9,7 +9,7 @@ from . import util
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
 
 
-class RegisterResultMsg(str, Enum):
+class RegisterResultMsg(StrEnum):
   HaveBeenRegistered = "You have been successfully registered"  # first time message
   AlreadyRegistered = "You are already registered for the contest"
   NoRegistrationIsOpenedNow = "No registration is opened now"

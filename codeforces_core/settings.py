@@ -1,7 +1,7 @@
 # POST
 
 import time
-from enum import Enum
+from enum import StrEnum
 
 from codeforces_core.constants import CF_HOST
 from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
@@ -10,7 +10,7 @@ from codeforces_core.util import calc_tta
 
 
 # 3.11 StrEnum
-class RankEnum(str, Enum):
+class RankEnum(StrEnum):
   NEWBIE = "newbie"
   PUPIL = "pupil"
   SPECIALIST = "specialist"

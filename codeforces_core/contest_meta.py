@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 from typing import cast
 
 import bs4
@@ -13,7 +13,7 @@ from .kwargs import extract_common_kwargs
 from .util import soup_find_bs4Tag
 
 
-class E_STATUS(str, Enum):
+class E_STATUS(StrEnum):
   NOT_SUBMITTED = ""
   AC = "AC"
   ERROR = "ERROR"

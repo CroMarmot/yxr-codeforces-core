@@ -53,7 +53,7 @@ async def async_fetch_logged_in(http: AioHttpHelperInterface,
   html_data = await http.async_get(login_url)
   if not html_data:
     return False, ""
-  uc, usmc, cc, pc, csrf_token, ftaa, bfaa = extract_channel(html_data, logger=logger)
+  uc, usmc, _cc, _pc, csrf_token, ftaa, bfaa = extract_channel(html_data, logger=logger)
 
   if is_user_logged_in(html_data=html_data):
     http.update_tokens(csrf=csrf_token, ftaa=ftaa, bfaa=bfaa, uc=uc, usmc=usmc)
@@ -156,7 +156,7 @@ async def async_login(http: AioHttpHelperInterface,
   if not html_data:
     return LoginResult()
   # uc, usmc, cc, pc, csrf_token, ftaa, bfaa = extract_channel(html_data)
-  uc, usmc, cc, pc = extract_channel(html_data, logger=logger)[0:4]
+  uc, usmc, _cc, _pc = extract_channel(html_data, logger=logger)[0:4]
 
   success = False
   # if check_login(result.html):

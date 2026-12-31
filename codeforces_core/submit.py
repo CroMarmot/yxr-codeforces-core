@@ -1,6 +1,6 @@
+import asyncio
 from collections import defaultdict
-from enum import Enum
-from os import path
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
@@ -70,7 +70,7 @@ async def async_submit(http: AioHttpHelperInterface,
   if not contest_id or not level:
     logger.error("[!] Invalid contestID or level")
     return "", ""
-  if not path.isfile(file_path):
+  if not await asyncio.to_thread(Path(file_path).is_file):
     logger.error("[!] File not found : %s", file_path)
     return "", ""
 
@@ -126,7 +126,7 @@ async def async_submit(http: AioHttpHelperInterface,
   return status.id, resp
 
 
-class SubmissionStatus(str, Enum):
+class SubmissionStatus(StrEnum):
   PENDING = "PENDING"
   RUNNING = "RUNNING"
   AC = "AC"
@@ -141,7 +141,7 @@ class SubmissionStatus(str, Enum):
   UNKNOWN = "UNKNOWN"
 
 
-def parse_page_verdict(verdict: str) -> SubmissionStatus:
+def parse_page_verdict(verdict: str) -> SubmissionStatus:  # noqa: C901
   if verdict.startswith(("Running", "Loading presents for flight", "Loading presents onto the sleigh")):
     return SubmissionStatus.RUNNING
   if verdict.startswith(("In queue", "Gifts are on the way")):
@@ -167,7 +167,7 @@ def parse_page_verdict(verdict: str) -> SubmissionStatus:
   return SubmissionStatus.UNKNOWN
 
 
-def parse_ws_msg(msg: str) -> SubmissionStatus:
+def parse_ws_msg(msg: str) -> SubmissionStatus:  # noqa: C901
   if msg in ("TESTING", "RUNNING"):
     return SubmissionStatus.RUNNING
   if msg == "SUBMITTED":

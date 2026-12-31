@@ -57,7 +57,7 @@ async def test_submit() -> None:
   mahh.add_listener(BEFORE_ASYNC_POST, check_async_post)
 
   await mahh.open_session()
-  submit_id, resp = await async_submit(http=mahh,
+  submit_id, _resp = await async_submit(http=mahh,
                                        contest_id="1777",
                                        level="F",
                                        file_path="tests/unit/mock/main.cpp",

@@ -1,3 +1,4 @@
+import asyncio
 import json
 import re
 from datetime import datetime, timedelta
@@ -49,7 +50,7 @@ def parse_div(title: str) -> list[str]:
 async def async_solved_count(http: AioHttpHelperInterface, solved_path: str) -> object:
   solved_string = await http.async_post("/data/contests", {"action": "getSolvedProblemCountsByContest"}, csrf=True)
   solved_json = json.loads(solved_string)
-  Path(solved_path).write_text(solved_string)
+  await asyncio.to_thread(Path(solved_path).write_text, solved_string)
   return solved_json
 
 

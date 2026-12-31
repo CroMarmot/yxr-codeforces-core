@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 
 import bs4
 from bs4 import BeautifulSoup
@@ -26,7 +26,7 @@ class ProblemInfo(BaseModel):
 
 class ParseProblemResult(BaseModel):
 
-  class Status(str, Enum):
+  class Status(StrEnum):
     AC = "AC"
     FAILED = "FAILED"
     NOTVIS = "NOTVIS"
