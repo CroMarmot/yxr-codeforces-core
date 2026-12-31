@@ -8,7 +8,7 @@ from lxml import html
 from pydantic import BaseModel, Field
 
 from .account import is_user_logged_in
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
 from .kwargs import extract_common_kwargs
 from .url import problem_url_parse
 
@@ -16,7 +16,7 @@ from .url import problem_url_parse
 from .util import typedxpath
 
 
-async def async_submit(http: AioHttpHelperInterface,
+async def async_submit(http: AioHttpHelperInterface,  # noqa: PLR0911
                        contest_id: str,
                        level: str,
                        file_path: str,
@@ -96,11 +96,11 @@ async def async_submit(http: AioHttpHelperInterface,
   # 重复提交
   for e in typedxpath(doc, './/span[@class="error for__sourceFile"]'):
     if e.text == "You have submitted exactly the same code before":
-      logger.error("[!] " + e.text)
+      logger.error("[!] %s", e.text)
       return "", resp
   # 可能是 langid 不对!!
   for e in typedxpath(doc, './/span[@class="error for__programTypeId"]'):
-    logger.error("[!] " + e.text)
+    logger.error("[!] %s", e.text)
     if e.text == "Choose valid language":
       help_text = """
             Language ID error:
@@ -141,7 +141,7 @@ class SubmissionStatus(StrEnum):
   UNKNOWN = "UNKNOWN"
 
 
-def parse_page_verdict(verdict: str) -> SubmissionStatus:  # noqa: C901
+def parse_page_verdict(verdict: str) -> SubmissionStatus:  # noqa: C901, PLR0911
   if verdict.startswith(("Running", "Loading presents for flight", "Loading presents onto the sleigh")):
     return SubmissionStatus.RUNNING
   if verdict.startswith(("In queue", "Gifts are on the way")):
@@ -167,7 +167,7 @@ def parse_page_verdict(verdict: str) -> SubmissionStatus:  # noqa: C901
   return SubmissionStatus.UNKNOWN
 
 
-def parse_ws_msg(msg: str) -> SubmissionStatus:  # noqa: C901
+def parse_ws_msg(msg: str) -> SubmissionStatus:  # noqa: C901, PLR0911
   if msg in ("TESTING", "RUNNING"):
     return SubmissionStatus.RUNNING
   if msg == "SUBMITTED":
@@ -254,7 +254,8 @@ class SubmissionWSResult(BaseModel):
 
 
 # TODO 两个不同的ws(公共的和针对题目的) 似乎返回结构不同
-def transform_submission(data: Any) -> SubmissionWSResult:
+# websocket 推送的 JSON 载荷结构动态，无法精确建模
+def transform_submission(data: Any) -> SubmissionWSResult:  # noqa: ANN401
   d = data["text"]["d"]
   msg = d[6]
   return SubmissionWSResult(

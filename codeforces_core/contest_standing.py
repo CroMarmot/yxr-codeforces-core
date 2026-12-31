@@ -4,7 +4,7 @@ import bs4
 from bs4 import BeautifulSoup
 from pydantic import BaseModel, Field
 
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
 
 # TODO post toggle showunofficial
 
@@ -31,7 +31,7 @@ class Standing(BaseModel):
   url: str = ""
 
 
-def parseStandingHtml(html: str) -> Standing:  # noqa: C901
+def parse_standing_html(html: str) -> Standing:  # noqa: C901
   soup = BeautifulSoup(html, "lxml")
   current_contest_list = soup.find("div", class_="datatable")
   if not isinstance(current_contest_list, bs4.Tag):
@@ -125,7 +125,7 @@ async def async_friends_standing(http: AioHttpHelperInterface, contest_id: str) 
   """
   url = f"/contest/{contest_id}/standings/friends/true"
   resp = await http.async_get(url)
-  result = parseStandingHtml(resp)
+  result = parse_standing_html(resp)
   result.url = url
   return result
 
@@ -162,6 +162,6 @@ async def async_common_standing(http: AioHttpHelperInterface, contest_id: str, p
   """
   url = f"/contest/{contest_id}/standings/page/{page}"
   resp = await http.async_get(url)
-  result = parseStandingHtml(resp)
+  result = parse_standing_html(resp)
   result.url = url
   return result

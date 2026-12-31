@@ -11,6 +11,9 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from sphinx import addnodes
+from sphinx.environment.adapters.toctree import TocTree
+
 if TYPE_CHECKING:
   from docutils import nodes
   from sphinx.application import Sphinx
@@ -88,15 +91,13 @@ def _compute_relations(root_doc: str, env: BuildEnvironment) -> dict[str, tuple[
 
 
 def _setup_language_navigation(app: Sphinx) -> None:
-  from sphinx import addnodes
-  from sphinx.environment.adapters.toctree import TocTree
 
   def set_zh_toctree(
       app: Sphinx,
       pagename: str,
-      templatename: str,
+      _templatename: str,
       context: dict[str, object],
-      doctree: nodes.document,
+      _doctree: nodes.document,
   ) -> None:
     # 中文页面使用 zh/index 的目录树，避免侧边栏混入英文目录
     if not pagename.startswith("zh/"):

@@ -8,7 +8,7 @@ import bs4
 from bs4 import BeautifulSoup
 from pydantic import BaseModel
 
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
 from .kwargs import extract_common_kwargs
 from .util import soup_findall
 

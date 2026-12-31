@@ -3,19 +3,20 @@ import logging
 import re
 from collections.abc import AsyncIterator, Callable
 from http import HTTPStatus
-from os import path
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import aiohttp
 import pyaes
 from lxml import html
-from lxml.etree import _Element
 from yarl import URL
 
 from .constants import CF_HOST
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
 from .kwargs import extract_common_kwargs
+
+if TYPE_CHECKING:
+  from lxml.etree import _Element
 
 default_headers = {
     "Accept": "*/*",
@@ -74,7 +75,7 @@ class HttpHelper(AioHttpHelperInterface):
 
   @staticmethod
   def load_tokens(token_path: str) -> dict[str, Any]:
-    if token_path and path.isfile(token_path):
+    if token_path and Path(token_path).is_file():
       with Path(token_path).open() as f:
         return json.load(f)
     return {}
@@ -83,7 +84,7 @@ class HttpHelper(AioHttpHelperInterface):
   def load_cookie_jar(cookie_jar_path: str) -> aiohttp.CookieJar:
     jar = aiohttp.CookieJar()
     if cookie_jar_path:
-      if path.isfile(cookie_jar_path):
+      if Path(cookie_jar_path).is_file():
         jar.load(file_path=cookie_jar_path)
       else:
         jar.save(file_path=cookie_jar_path)
@@ -139,12 +140,12 @@ class HttpHelper(AioHttpHelperInterface):
       async with self.session.get(url, headers=headers) as response:
         if response.status != HTTPStatus.OK:
           msg = f"unexpected HTTP status: {response.status}"
-          raise RuntimeError(msg)
+          raise RuntimeError(msg) from None
         if self.cookie_jar_path:
           self.cookie_jar.save(file_path=self.cookie_jar_path)
         return await response.text()
-    except (aiohttp.ClientError, TimeoutError) as e:
-      self.logger.error(e)
+    except (aiohttp.ClientError, TimeoutError):
+      self.logger.exception("async_get failed: %s", url)
       return None
 
   async def async_post(self,  # noqa: C901
@@ -152,7 +153,8 @@ class HttpHelper(AioHttpHelperInterface):
                        data: aiohttp.FormData | dict[str, str],
                        headers: dict[str, str] | None = default_headers,
                        csrf: bool = False,
-                       **kwargs: Any) -> str:
+                       # 透传 aiohttp 请求参数，类型无法精确描述
+                       **kwargs: Any) -> str:  # noqa: ANN401
     if self.session is None:
       msg = "Please open_session() before async_get()"
       raise Exception(msg)
@@ -167,7 +169,7 @@ class HttpHelper(AioHttpHelperInterface):
     try:
       async with self.session.post(url, headers=headers, data=data, **kwargs) as response:
         if response.status != HTTPStatus.OK:
-          self.logger.error("resp:" + str(response))
+          self.logger.error("resp:%s", response)
           msg = f"unexpected HTTP status: {response.status}"
           raise RuntimeError(msg)
         self.check_rcpc(await response.text())
@@ -178,12 +180,12 @@ class HttpHelper(AioHttpHelperInterface):
       async with self.session.post(url, headers=headers, data=data) as response:
         if response.status != HTTPStatus.OK:
           msg = f"unexpected HTTP status: {response.status}"
-          raise RuntimeError(msg)
+          raise RuntimeError(msg) from None
         if self.cookie_jar_path:
           self.cookie_jar.save(file_path=self.cookie_jar_path)
         return await response.text()
-    except (aiohttp.ClientError, TimeoutError) as e:
-      self.logger.error(e)
+    except (aiohttp.ClientError, TimeoutError):
+      self.logger.exception("async_post failed: %s", url)
       return None
 
   def get_tokens(self) -> dict[str, str]:
@@ -254,6 +256,6 @@ class HttpHelper(AioHttpHelperInterface):
             self.logger.error("wrong msg type?", msg.type)
             break
         return
-    except (aiohttp.ClientError, ValueError) as e:
-      self.logger.error(e)
+    except (aiohttp.ClientError, ValueError):
+      self.logger.exception("websockets failed: %s", url)
       return

@@ -4,7 +4,7 @@ import bs4
 from bs4 import BeautifulSoup
 from pydantic import BaseModel, Field
 
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
 
 
 class TestCase(BaseModel):

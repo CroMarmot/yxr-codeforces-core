@@ -3,7 +3,7 @@ from time import time
 from typing import Any
 
 from .account import extract_channel
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
 from .kwargs import extract_common_kwargs
 from .submit import SubmissionWSResult
 

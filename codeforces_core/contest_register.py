@@ -1,12 +1,14 @@
 from enum import StrEnum
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from lxml import html
-from lxml.etree import _Element
 from pydantic import BaseModel
 
 from . import util
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
+
+if TYPE_CHECKING:
+  from lxml.etree import _Element
 
 
 class RegisterResultMsg(StrEnum):

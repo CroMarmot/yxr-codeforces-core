@@ -21,7 +21,7 @@ def show_message(resp: str) -> str | None:
 
 
 # for mypy type check
-def soup_find_bs4Tag(soup: bs4.Tag, *args: object, **kwargs: object) -> bs4.Tag:
+def soup_find_bs4tag(soup: bs4.Tag, *args: object, **kwargs: object) -> bs4.Tag:
   result = soup.find(*args, **kwargs)  # type: ignore[arg-type]
   if not isinstance(result, bs4.Tag):
     msg = f"tag not found: args={args}, kwargs={kwargs}"

@@ -1,16 +1,18 @@
 from enum import StrEnum
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import bs4
 from bs4 import BeautifulSoup
 from lxml import html
-from lxml.etree import _Element
-from lxml.html import HtmlMixin
 from pydantic import BaseModel, Field
 
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
 from .kwargs import extract_common_kwargs
-from .util import soup_find_bs4Tag
+from .util import soup_find_bs4tag
+
+if TYPE_CHECKING:
+  from lxml.etree import _Element
+  from lxml.html import HtmlMixin
 
 
 class E_STATUS(StrEnum):
@@ -147,7 +149,7 @@ async def async_contest_meta(http: AioHttpHelperInterface, contest_id: str, **kw
   url = f"/contest/{contest_id}"
   resp = await http.async_get(url)
   soup = BeautifulSoup(resp, "lxml")
-  ogtitle = soup_find_bs4Tag(soup, "meta", property="og:title")["content"]
+  ogtitle = soup_find_bs4tag(soup, "meta", property="og:title")["content"]
   if not isinstance(ogtitle, str):
     msg = "og:title not found"
     raise TypeError(msg)

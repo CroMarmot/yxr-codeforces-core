@@ -1,1 +1,1 @@
-__all__ = ("AioHttpHelper", )
+__all__ = ("aiohttp_helper", )

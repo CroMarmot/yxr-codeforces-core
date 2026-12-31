@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from codeforces_core.constants import CF_HOST
 
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
 from .kwargs import extract_common_kwargs
 from .util import calc_tta, typedxpath
 

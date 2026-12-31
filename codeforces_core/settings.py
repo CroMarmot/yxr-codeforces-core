@@ -1,10 +1,10 @@
 # POST
 
-import time
+import asyncio
 from enum import StrEnum
 
 from codeforces_core.constants import CF_HOST
-from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
+from codeforces_core.interfaces.aiohttp_helper import AioHttpHelperInterface
 from codeforces_core.kwargs import extract_common_kwargs
 from codeforces_core.util import calc_tta
 
@@ -75,7 +75,7 @@ async def async_settings_rank(http: AioHttpHelperInterface,
       "rank": str(rank),
       "_tta": _tta,
   }
-  time.sleep(1)
+  await asyncio.sleep(1)
   # cloudflare?
   try:
     resp = await http.async_get("/settings/rank")
@@ -83,7 +83,7 @@ async def async_settings_rank(http: AioHttpHelperInterface,
   except Exception:
     logger.exception("failed to get settings rank")
     return False
-  time.sleep(1)
+  await asyncio.sleep(1)
   try:
     # TODO fix cloudflare 403
     resp = await http.async_post("/settings/rank", data)

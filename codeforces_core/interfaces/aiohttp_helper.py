@@ -21,7 +21,8 @@ class AioHttpHelperInterface(Protocol):
                        data: aiohttp.FormData | dict[str, str],
                        headers: dict[str, str] | None = None,
                        csrf: bool = False,
-                       **kwargs: Any) -> str:
+                       # 透传 aiohttp 请求参数，类型无法精确描述
+                       **kwargs: Any) -> str:  # noqa: ANN401
     raise NotImplementedError
 
   @abstractmethod

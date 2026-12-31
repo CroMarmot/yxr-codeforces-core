@@ -3,7 +3,7 @@ import bs4
 from bs4 import BeautifulSoup
 from pydantic import BaseModel
 
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
 
 
 class Lang(BaseModel):
@@ -42,10 +42,8 @@ async def async_language(http: AioHttpHelperInterface) -> list[Lang]:
   """
   # login before
   resp = await http.async_get("/problemset/submit")
-  ret: list[Lang] = []
   soup = BeautifulSoup(resp, "lxml")
   tags = soup.find("select", attrs={"name": "programTypeId"})
   if isinstance(tags, bs4.Tag):
-    for child in tags.find_all("option"):
-      ret.append(Lang(value=child.get("value"), text=child.string))
-  return ret
+    return [Lang(value=child.get("value"), text=child.string) for child in tags.find_all("option")]
+  return []

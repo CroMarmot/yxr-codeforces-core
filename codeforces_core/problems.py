@@ -4,7 +4,7 @@ from lxml import html
 from lxml.etree import _Element
 from pydantic import BaseModel
 
-from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .interfaces.aiohttp_helper import AioHttpHelperInterface
 from .kwargs import extract_common_kwargs
 from .util import pop_element
 
@@ -98,25 +98,16 @@ async def async_problems(http: AioHttpHelperInterface, contest_id: str, **kw: ob
       memory_limit = typo.xpath('.//div[@class="memory-limit"]')[0]
       memory_limit = list(memory_limit.itertext())[1].split(" ")[0]
       desc = typo.xpath(".//div[not(@class)]")
-      if desc:
-        desc = "\n".join(desc[0].itertext())
-      else:
-        desc = ""
+      desc = "\n".join(desc[0].itertext()) if desc else ""
 
       for j in typo.xpath('.//div[@class="section-title"]'):
         pop_element(j)
 
       in_spec = typo.xpath('.//div[@class="input-specification"]')
-      if in_spec:
-        in_spec = "\n".join(in_spec[0].itertext())
-      else:
-        in_spec = ""
+      in_spec = "\n".join(in_spec[0].itertext()) if in_spec else ""
 
       out_spec = typo.xpath('.//div[@class="output-specification"]')
-      if out_spec:
-        out_spec = "\n".join(out_spec[0].itertext())
-      else:
-        out_spec = ""
+      out_spec = "\n".join(out_spec[0].itertext()) if out_spec else ""
 
       in_tc = extract_testcases(typo.xpath('.//div[@class="input"]'))
       out_tc = extract_testcases(typo.xpath('.//div[@class="output"]'))
