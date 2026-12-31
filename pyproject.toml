@@ -105,6 +105,8 @@ ignore = [
   "TD005",
   # 注释中的全角/易混淆字符
   "RUF003",
+  # 布尔类型位置参数
+  "FBT001",
   # 文档注释风格规则
   "D203",
   "D212",
@@ -118,7 +120,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["E712", "PLR2004", "S101", "T201"]
+"tests/**" = ["BLE001", "E712", "PLR2004", "S101", "T201"]
 
 [tool.mypy]
 strict_optional = false
