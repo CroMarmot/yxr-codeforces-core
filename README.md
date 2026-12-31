@@ -1,6 +1,6 @@
 # yxr-codeforces-core
 
-python3.10~3.14
+python3.11~3.14
 
 | feature                          | code | inline example doc | unit test | e2e test |
 | -------------------------------- | ---- | ------------------ | --------- | -------- |
