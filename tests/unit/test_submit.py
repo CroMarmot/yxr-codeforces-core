@@ -60,7 +60,7 @@ async def test_submit():
 
 
 def test_transform_submission():
-  from codeforces_core.submit import transform_submission
+  from codeforces_core.submit import SubmissionStatus, transform_submission
 
   # ---------------- from contest ws Start ----------------
   data = json.loads(
@@ -74,6 +74,7 @@ def test_transform_submission():
   assert parsed_data.mem == 0
   assert parsed_data.ms == 0
   assert parsed_data.msg == 'TESTING'
+  assert parsed_data.status == SubmissionStatus.RUNNING
   assert parsed_data.passed == 0
   assert parsed_data.testcases == 4
   assert parsed_data.title == 'TESTS'
@@ -93,6 +94,7 @@ def test_transform_submission():
   assert parsed_data.mem == 7884800
   assert parsed_data.ms == 3150
   assert parsed_data.msg == 'OK'
+  assert parsed_data.status == SubmissionStatus.AC
   assert parsed_data.passed == 86
   assert parsed_data.testcases == 86
 
@@ -117,7 +119,36 @@ def test_transform_submission():
   assert parsed_data.mem == 7884800
   assert parsed_data.ms == 3198
   assert parsed_data.msg == 'OK'
+  assert parsed_data.status == SubmissionStatus.AC
   assert parsed_data.passed == 86
   assert parsed_data.testcases == 86
   assert parsed_data.submit_id == 200631363
   # ---------------- from common ws End ----------------
+
+
+def test_page_status():
+  from codeforces_core.submit import SubmissionStatus, parse_page_verdict, parse_ws_msg, parse_submit_status
+
+  with open('tests/unit/mock/contest_1777_submission.html') as f:
+    results = parse_submit_status(f.read())
+  assert results[0].verdict == 'Accepted'
+  assert results[0].status == SubmissionStatus.AC
+
+  assert parse_page_verdict('Accepted') == SubmissionStatus.AC
+  assert parse_page_verdict('Pretests passed') == SubmissionStatus.AC
+  assert parse_page_verdict('Happy New Year!') == SubmissionStatus.AC
+  assert parse_page_verdict('Accepted\nHappy New Year!') == SubmissionStatus.AC
+  assert parse_page_verdict('Wrong answer on test 1') == SubmissionStatus.WA
+  assert parse_page_verdict('Time limit exceeded on test 3') == SubmissionStatus.TLE
+  assert parse_page_verdict('Runtime error on pretest 2') == SubmissionStatus.RE
+  assert parse_page_verdict('Compilation error') == SubmissionStatus.CE
+  assert parse_page_verdict('In queue') == SubmissionStatus.PENDING
+  assert parse_page_verdict('Running on test 5') == SubmissionStatus.RUNNING
+  assert parse_page_verdict('Some brand new verdict') == SubmissionStatus.UNKNOWN
+  assert parse_page_verdict('') == SubmissionStatus.UNKNOWN
+
+  assert parse_ws_msg('TESTING') == SubmissionStatus.RUNNING
+  assert parse_ws_msg('OK') == SubmissionStatus.AC
+  assert parse_ws_msg('WRONG_ANSWER') == SubmissionStatus.WA
+  assert parse_ws_msg('TIME_LIMIT_EXCEEDED') == SubmissionStatus.TLE
+  assert parse_ws_msg('SOME_NEW_MSG') == SubmissionStatus.UNKNOWN

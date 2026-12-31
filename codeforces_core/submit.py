@@ -1,4 +1,5 @@
 from collections import defaultdict
+from enum import Enum
 from os import path
 from typing import Any, List, Tuple
 from lxml import html
@@ -116,11 +117,81 @@ async def async_submit(http: AioHttpHelperInterface, contest_id: str, level: str
   return status.id, resp
 
 
+class SubmissionStatus(str, Enum):
+  PENDING = 'PENDING'
+  RUNNING = 'RUNNING'
+  AC = 'AC'
+  WA = 'WA'
+  TLE = 'TLE'
+  MLE = 'MLE'
+  RE = 'RE'
+  CE = 'CE'
+  IDLE = 'IDLE'
+  HACKED = 'HACKED'
+  SKIPPED = 'SKIPPED'
+  UNKNOWN = 'UNKNOWN'
+
+
+def parse_page_verdict(verdict: str) -> SubmissionStatus:
+  if verdict.startswith('Running'):
+    return SubmissionStatus.RUNNING
+  if verdict.startswith('In queue'):
+    return SubmissionStatus.PENDING
+  if verdict.startswith('Accepted'):
+    return SubmissionStatus.AC
+  if verdict.startswith('Pretests passed'):
+    return SubmissionStatus.AC
+  if verdict.startswith('Happy New Year'):
+    return SubmissionStatus.AC
+  if verdict.startswith('Wrong answer'):
+    return SubmissionStatus.WA
+  if verdict.startswith('Time limit exceeded'):
+    return SubmissionStatus.TLE
+  if verdict.startswith('Memory limit exceeded'):
+    return SubmissionStatus.MLE
+  if verdict.startswith('Runtime error'):
+    return SubmissionStatus.RE
+  if verdict.startswith('Compilation error'):
+    return SubmissionStatus.CE
+  if verdict.startswith('Idleness limit exceeded'):
+    return SubmissionStatus.IDLE
+  if verdict.startswith('Hacked'):
+    return SubmissionStatus.HACKED
+  if verdict.startswith('Skipped'):
+    return SubmissionStatus.SKIPPED
+  return SubmissionStatus.UNKNOWN
+
+
+def parse_ws_msg(msg: str) -> SubmissionStatus:
+  if msg in ('TESTING', 'RUNNING'):
+    return SubmissionStatus.RUNNING
+  if msg == 'OK':
+    return SubmissionStatus.AC
+  if msg in ('WRONG_ANSWER', 'PRESENTATION_ERROR'):
+    return SubmissionStatus.WA
+  if msg == 'TIME_LIMIT_EXCEEDED':
+    return SubmissionStatus.TLE
+  if msg == 'MEMORY_LIMIT_EXCEEDED':
+    return SubmissionStatus.MLE
+  if msg in ('RUNTIME_ERROR', 'CRASHED', 'SECURITY_VIOLATED'):
+    return SubmissionStatus.RE
+  if msg in ('COMPILATION_ERROR', 'INPUT_PREPARATION_CRASHED', 'FAILED'):
+    return SubmissionStatus.CE
+  if msg == 'IDLENESS_LIMIT_EXCEEDED':
+    return SubmissionStatus.IDLE
+  if msg in ('HACKED', 'CHALLENGED'):
+    return SubmissionStatus.HACKED
+  if msg == 'SKIPPED':
+    return SubmissionStatus.SKIPPED
+  return SubmissionStatus.UNKNOWN
+
+
 # TODO move oiterminal code to here use model
 class SubmissionPageResult(BaseModel):
   id: str = ''
   url: str = ''
   verdict: str = ''
+  status: SubmissionStatus = SubmissionStatus.UNKNOWN
   time_ms: str = ''
   mem_bytes: str = ''
 
@@ -137,9 +208,16 @@ def parse_submit_status(html_page: str) -> List[SubmissionPageResult]:
     submission_id = ''.join(td[0].itertext()).strip()
     url = td[3].xpath('.//a[@href]')[0].get('href')
     verdict = ''.join(td[5].itertext()).strip()
+    status = parse_page_verdict(verdict)
     prog_time = td[6].text.strip().replace('\xa0', ' ').split()[0]
     prog_mem = td[7].text.strip().replace('\xa0', ' ').split()[0]
-    ret.append(SubmissionPageResult(id=submission_id, url=url, verdict=verdict, time_ms=prog_time, mem_bytes=prog_mem))
+    ret.append(
+        SubmissionPageResult(id=submission_id,
+                             url=url,
+                             verdict=verdict,
+                             status=status,
+                             time_ms=prog_time,
+                             mem_bytes=prog_mem))
   return ret
 
 
@@ -158,6 +236,7 @@ class SubmissionWSResult(BaseModel):
   contest_id: int = 0
   title: str = ''
   msg: str = ''
+  status: SubmissionStatus = SubmissionStatus.UNKNOWN
   passed: int = 0
   testcases: int = 0
   ms: int = 0
@@ -170,6 +249,7 @@ class SubmissionWSResult(BaseModel):
 # TODO 两个不同的ws(公共的和针对题目的) 似乎返回结构不同
 def transform_submission(data: Any) -> SubmissionWSResult:
   d = data['text']['d']
+  msg = d[6]
   return SubmissionWSResult(
       source=data,
       # [5973095143352889425, ???? data-a
@@ -178,7 +258,8 @@ def transform_submission(data: Any) -> SubmissionWSResult:
       # 1746206, ??
       title=d[4],  # 'TESTS',
       # None,
-      msg=d[6],  # 'TESTING', 'OK'
+      msg=msg,  # 'TESTING', 'OK'
+      status=parse_ws_msg(msg),
       passed=d[7],  # 0, ??
       testcases=d[8],  # 81, ?? 在测试过程中 这个值会增长,而d[7]一直是0,直到'OK'
       ms=d[9],  # 0,

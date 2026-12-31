@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.3.2 - 2026.12
+
+- Add `SubmissionStatus` enum field (`status`) to submission page and websocket results while keeping raw `verdict` / `msg` fields
+- Map `Happy New Year!` verdict to `SubmissionStatus.AC`
+
 ## 0.0.0 - 2023.01
 
 ### 0.0.2 - 2023.07

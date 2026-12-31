@@ -13,4 +13,4 @@ __all__ = (
     "util",
     "websocket",
 )
-__version__ = "0.0.3.1"
+__version__ = "0.0.3.2"
