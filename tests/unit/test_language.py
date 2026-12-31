@@ -1,5 +1,7 @@
 import pytest
 
+from codeforces_core.language import async_language
+
 from ..helper.MockAioHttpHelper import MockAioHttpHelper
 
 pytest_plugins = ("pytest_asyncio", )
@@ -7,7 +9,6 @@ pytest_plugins = ("pytest_asyncio", )
 
 @pytest.mark.asyncio
 async def test_async_problems() -> None:
-  from codeforces_core.language import async_language
   mahh = MockAioHttpHelper()
 
   result = await async_language(mahh)

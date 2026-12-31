@@ -1,4 +1,5 @@
 import logging
+from typing import cast
 
 from pydantic import BaseModel, ConfigDict
 
@@ -11,7 +12,7 @@ class ExtractResult(BaseModel):
   logger: logging.Logger
 
 
-def extract_common_kwargs(**kwargs) -> ExtractResult:
+def extract_common_kwargs(**kwargs: object) -> ExtractResult:
   # TODO env log level
   logger = kwargs["logger"] if "logger" in kwargs else create_logger(LIB_NAME)
-  return ExtractResult(logger=logger)
+  return ExtractResult(logger=cast("logging.Logger", logger))

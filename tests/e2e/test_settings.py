@@ -3,11 +3,18 @@ import os
 import pytest
 
 # src
+from codeforces_core.account import async_login, is_user_logged_in
 from codeforces_core.httphelper import HttpHelper
 from codeforces_core.settings import RankEnum, async_settings_rank
 
 # test
 from . import test_e2e_dir
+
+try:
+  from .e2e_test_config import handle, password
+except ImportError:
+  handle = ""
+  password = ""
 
 E2E_CONFIG_FILE = os.path.join(test_e2e_dir, "e2e_test_config.py")
 
@@ -16,11 +23,9 @@ pytest_plugins = ("pytest_asyncio", )
 
 @pytest.mark.asyncio
 async def test_e2e_settings_rank() -> None:
-  from codeforces_core.account import async_login, is_user_logged_in
   if not os.path.exists(E2E_CONFIG_FILE):
-    raise Exception("e2e config file [e2e_test_config.py] not found")
-
-  from .e2e_test_config import handle, password
+    msg = "e2e config file [e2e_test_config.py] not found"
+    raise Exception(msg)
 
   # token_path = os.path.join(test_e2e_dir, '.temp/token')
   # cookie_jar_path = os.path.join(test_e2e_dir, '.temp/cookie_jar')

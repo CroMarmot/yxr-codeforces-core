@@ -6,7 +6,7 @@ def pid2url(problem_id: str) -> str:
   return f"/contest/{contest_id}/problem/{problem_key}"
 
 
-def pid2split(problem_id) -> tuple[str, str]:
+def pid2split(problem_id: str) -> tuple[str, str]:
   """
   Problem id to [contest id, problem key]
     
@@ -28,5 +28,6 @@ def problem_url_parse(problem_url: str) -> tuple[str, str]:
   """
   result = re.match("^.*contest/(.*)/problem/(.*)$", problem_url)
   if result is None:
-    raise ValueError(f"Invalid problem url: {problem_url}")
+    msg = f"Invalid problem url: {problem_url}"
+    raise ValueError(msg)
   return str(result.group(1)), str(result.group(2))

@@ -56,7 +56,7 @@ async def async_solved_count(http: AioHttpHelperInterface, solved_path: str) -> 
 # [day:]hour:minutes
 def ddhhmm2seconds(length: str) -> int:
   s = length.split(":")
-  days = int(s[0]) if len(s) == 3 else 0
+  days = int(s[0]) if len(s) == 3 else 0  # noqa: PLR2004
   hours = int(s[-2])
   minutes = int(s[-1])
   return int(timedelta(days=days, hours=hours, minutes=minutes).total_seconds())
@@ -74,7 +74,7 @@ class ContestList(BaseModel):
   history: list[ContestListItem]
 
 
-def parse_contest_list(el: bs4.Tag, upcoming: bool, **kw) -> list[ContestListItem]:
+def parse_contest_list(el: bs4.Tag, upcoming: bool, **kw: object) -> list[ContestListItem]:
   logger = extract_common_kwargs(**kw).logger
   contests: list[ContestListItem] = []
 
@@ -131,7 +131,7 @@ def parse_contest_list(el: bs4.Tag, upcoming: bool, **kw) -> list[ContestListIte
   return contests
 
 
-def parse_contest_list_page(html_str: str, **kw) -> ContestList:
+def parse_contest_list_page(html_str: str, **kw: object) -> ContestList:
   logger = extract_common_kwargs(**kw).logger
   soup = BeautifulSoup(html_str, features="lxml")
   # doc = html.fromstring(html_str)
@@ -152,7 +152,7 @@ def parse_contest_list_page(html_str: str, **kw) -> ContestList:
 
 
 # This function is to simulate web request, do not do the cache
-async def async_contest_list(http: AioHttpHelperInterface, page: int = 1, **kw) -> ContestList:
+async def async_contest_list(http: AioHttpHelperInterface, page: int = 1, **kw: object) -> ContestList:
   """
   This method will use ``http`` for get contests page, you can both login or not login
 

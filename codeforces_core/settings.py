@@ -1,5 +1,6 @@
 # POST
 
+import time
 from enum import Enum
 
 from codeforces_core.constants import CF_HOST
@@ -26,7 +27,10 @@ class RankEnum(str, Enum):
 
 
 # `|` in python3.10
-async def async_settings_rank(http: AioHttpHelperInterface, rank: RankEnum, password: str, **kw) -> bool | None:
+async def async_settings_rank(http: AioHttpHelperInterface,
+                              rank: RankEnum,
+                              password: str,
+                              **kw: object) -> bool | None:
   """
   Every new year, you can change your rank with magic
 
@@ -71,7 +75,6 @@ async def async_settings_rank(http: AioHttpHelperInterface, rank: RankEnum, pass
       "rank": str(rank),
       "_tta": _tta,
   }
-  import time
   time.sleep(1)
   # cloudflare?
   try:

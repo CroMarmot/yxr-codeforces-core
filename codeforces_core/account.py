@@ -12,6 +12,7 @@ from .kwargs import extract_common_kwargs
 from .util import calc_tta, typedxpath
 
 default_login_url = "/enter?back=%2F"
+CSRF_TOKEN_LENGTH = 32
 
 
 class LoginResult(BaseModel):
@@ -40,7 +41,9 @@ def is_user_logged_in(html_data: str) -> bool:
   return True
 
 
-async def async_fetch_logged_in(http: AioHttpHelperInterface, login_url=default_login_url, **kw) -> tuple[bool, str]:
+async def async_fetch_logged_in(http: AioHttpHelperInterface,
+                                login_url: str = default_login_url,
+                                **kw: object) -> tuple[bool, str]:
   """
   Auto update token 
   return bool(is_logged_in), html_data
@@ -80,8 +83,9 @@ def extract_channel(html_data: str,
   pc = xpath_content(doc, './/meta[@name="pc"]')
   try:
     csrf_token = typedxpath(doc, './/span[@class="csrf-token"]')[0].get("data-csrf")
-    if len(csrf_token) != 32:
-      raise ValueError("Invalid CSRF token")
+    if len(csrf_token) != CSRF_TOKEN_LENGTH:
+      msg = "Invalid CSRF token"
+      raise ValueError(msg)
   except Exception as e:
     # 部分页面（如异常页/检查页）没有 csrf-token，属于正常情况，不输出异常栈
     if logger:
@@ -97,8 +101,8 @@ def extract_channel(html_data: str,
 async def async_login(http: AioHttpHelperInterface,
                       handle: str,
                       password: str,
-                      login_url=default_login_url,
-                      **kw) -> LoginResult:
+                      login_url: str = default_login_url,
+                      **kw: object) -> LoginResult:
   """
   This method will use ``http`` for login request, and  :py:func:`is_user_logged_in()` for login check
 

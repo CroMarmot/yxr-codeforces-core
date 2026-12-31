@@ -26,7 +26,7 @@ default_handler.setFormatter(logging.Formatter("[%(asctime)s] %(levelname)s in %
 
 
 # TODO cache
-def create_logger(name, debug=False) -> logging.Logger:
+def create_logger(name: str, debug: bool = False) -> logging.Logger:
   logger = logging.getLogger(name)
 
   if debug and not logger.level:

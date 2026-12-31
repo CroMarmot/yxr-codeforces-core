@@ -3,7 +3,16 @@ import json
 import aiohttp
 import pytest
 
-from ..helper.MockAioHttpHelper import BEFORE_ASYNC_POST, MockAioHttpHelper
+from codeforces_core.submit import (
+  SubmissionStatus,
+  async_submit,
+  parse_page_verdict,
+  parse_submit_status,
+  parse_ws_msg,
+  transform_submission,
+)
+
+from ..helper.MockAioHttpHelper import BEFORE_ASYNC_POST, BEFORE_OPEN_SESSION, MockAioHttpHelper
 
 # 原版
 # open_session
@@ -30,9 +39,6 @@ from ..helper.MockAioHttpHelper import BEFORE_ASYNC_POST, MockAioHttpHelper
 # close_session
 @pytest.mark.asyncio
 async def test_submit() -> None:
-  from codeforces_core.submit import async_submit
-
-  from ..helper.MockAioHttpHelper import BEFORE_OPEN_SESSION
   mahh = MockAioHttpHelper()
 
   get_tokens_called = False
@@ -62,8 +68,6 @@ async def test_submit() -> None:
 
 
 def test_transform_submission() -> None:
-  from codeforces_core.submit import SubmissionStatus, transform_submission
-
   # ---------------- from contest ws Start ----------------
   data = json.loads(
       r'{"id": 11, "channel": "s_d3dd4b58d7fa6daf07e56129caa438cdebe15779", "text": {"t": "s", "d": [5973095027388772356, 200625609, 1777, 1746206, "TESTS", null, "TESTING", 0, 4, 0, 0, 148217099, "215020", "04.04.2023 3:21:48", "04.04.2023 3:21:48", 2147483647, 73, 0]}}'
@@ -129,8 +133,6 @@ def test_transform_submission() -> None:
 
 
 def test_page_status() -> None:
-  from codeforces_core.submit import SubmissionStatus, parse_page_verdict, parse_submit_status, parse_ws_msg
-
   with open("tests/unit/mock/contest_1777_submission.html") as f:
     results = parse_submit_status(f.read())
   assert results[0].verdict == "Accepted"

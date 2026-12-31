@@ -1,6 +1,7 @@
 from typing import Any, cast
 
 from lxml import html
+from lxml.etree import _Element
 from pydantic import BaseModel
 
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
@@ -8,7 +9,7 @@ from .kwargs import extract_common_kwargs
 from .util import pop_element
 
 
-def extract_testcases(tags) -> list[str]:
+def extract_testcases(tags: list[_Element]) -> list[str]:
   ret = []
   for i in tags:
     pop_element(i.xpath('.//div[@class="title"]')[0])
@@ -49,7 +50,7 @@ class ProblemInfo(BaseModel):
   note: str
 
 
-async def async_problems(http: AioHttpHelperInterface, contest_id: str, **kw) -> list[ProblemInfo]:
+async def async_problems(http: AioHttpHelperInterface, contest_id: str, **kw: object) -> list[ProblemInfo]:
   """
   This method will use ``http`` to request ``/contest/<contest_id>/problems``, and parse to struct result
 

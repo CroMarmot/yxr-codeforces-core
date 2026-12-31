@@ -31,11 +31,12 @@ class Standing(BaseModel):
   url: str = ""
 
 
-def parseStandingHtml(html) -> Standing:
+def parseStandingHtml(html: str) -> Standing:
   soup = BeautifulSoup(html, "lxml")
   currentContestList = soup.find("div", class_="datatable")
   if not isinstance(currentContestList, bs4.Tag):
-    raise ValueError("standing datatable not found")
+    msg = "standing datatable not found"
+    raise ValueError(msg)
   rows: list[StandingRow] = []
   trs: list[BeautifulSoup] = currentContestList.find_all("tr")
   ths: list[BeautifulSoup] = trs[0].find_all("th")
@@ -90,7 +91,7 @@ def parseStandingHtml(html) -> Standing:
   return Standing(head=h, rows=rows)
 
 
-async def async_friends_standing(http: AioHttpHelperInterface, contest_id: str, **kw) -> Standing:
+async def async_friends_standing(http: AioHttpHelperInterface, contest_id: str, **kw: object) -> Standing:
   """
   This method will use ``http`` to request ``/contest/<contest_id>/standings/friends/true``, and parse to struct result
 
@@ -129,7 +130,10 @@ async def async_friends_standing(http: AioHttpHelperInterface, contest_id: str, 
   return result
 
 
-async def async_common_standing(http: AioHttpHelperInterface, contest_id: str, page: str = "1", **kw) -> Standing:
+async def async_common_standing(http: AioHttpHelperInterface,
+                                contest_id: str,
+                                page: str = "1",
+                                **kw: object) -> Standing:
   """
   This method will use ``http`` to request ``/contest/<contest_id>/standings/page/<page>``, and parse to struct result
 

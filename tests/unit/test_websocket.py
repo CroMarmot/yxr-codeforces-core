@@ -2,14 +2,13 @@ from typing import Any
 
 import pytest
 
-from ..helper.MockAioHttpHelper import MockAioHttpHelper
+from codeforces_core.websocket import create_contest_ws_task_yield
+
+from ..helper.MockAioHttpHelper import BEFORE_OPEN_SESSION, MockAioHttpHelper
 
 
 @pytest.mark.asyncio
 async def test_websocket() -> None:
-  from codeforces_core.websocket import create_contest_ws_task_yield
-
-  from ..helper.MockAioHttpHelper import BEFORE_OPEN_SESSION
   mahh = MockAioHttpHelper()
 
   get_tokens_called = False
@@ -20,7 +19,7 @@ async def test_websocket() -> None:
 
   mahh.add_listener(BEFORE_OPEN_SESSION, check_get_tokens)
 
-  def ws_checker(data) -> tuple[bool, Any]:
+  def ws_checker(data: dict[str, Any]) -> tuple[bool, Any]:
     return False, data
 
   await mahh.open_session()

@@ -2,6 +2,7 @@ import json
 import logging
 import re
 from collections.abc import AsyncIterator, Callable
+from http import HTTPStatus
 from os import path
 from typing import Any, cast
 
@@ -22,6 +23,7 @@ default_headers = {
     "User-Agent":
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
 }
+AES_BLOCK_SIZE = 16
 
 
 class RCPCRedirectionError(Exception):
@@ -30,12 +32,12 @@ class RCPCRedirectionError(Exception):
     super().__init__("RCPC redirection detected")
 
 
-def add_header(newhdr, headers: dict[str, str]) -> dict[str, str]:
+def add_header(newhdr: dict[str, str], headers: dict[str, str]) -> dict[str, str]:
   headers.update(newhdr)
   return headers
 
 
-async def on_request_end(session, trace_request_ctx, params) -> None:
+async def on_request_end(session: aiohttp.ClientSession, trace_request_ctx: object, params: object) -> None:
   # https://stackoverflow.com/questions/54185775/dumping-the-request-headers-with-aiohttp
   # print("Ending %s request for %s. I sent: %s" % (params.method, params.url, params.headers))
   # print('Sent headers: %s' % params.response.request_info.headers)
@@ -57,9 +59,9 @@ class HttpHelper(AioHttpHelperInterface):
   def __init__(self,
                cookie_jar_path: str = "",
                token_path: str = "",
-               headers=default_headers,
-               host=CF_HOST,
-               **kw) -> None:
+               headers: dict[str, str] = default_headers,
+               host: str = CF_HOST,
+               **kw: object) -> None:
     # if path is empty string then won't save to any file, just store in memory
     self.cookie_jar_path = cookie_jar_path
     # if path is empty string then won't save to any file, just store in memory
@@ -108,9 +110,13 @@ class HttpHelper(AioHttpHelperInterface):
       with open(self.token_path, "w") as f:
         json.dump(self.tokens, f)
 
-  async def async_get(self, url, headers=None, csrf=False) -> str:
+  async def async_get(self,
+                      url: str,
+                      headers: dict[str, str] | None = None,
+                      csrf: bool = False) -> str:
     if self.session is None:
-      raise Exception("Please open_session() before async_get()")
+      msg = "Please open_session() before async_get()"
+      raise Exception(msg)
     if headers is None:
       headers = default_headers
     if csrf and "csrf" in self.tokens:
@@ -120,8 +126,9 @@ class HttpHelper(AioHttpHelperInterface):
       url = self.host + url
     try:
       async with self.session.get(url, headers=headers) as response:
-        if response.status != 200:
-          raise RuntimeError(f"unexpected HTTP status: {response.status}")
+        if response.status != HTTPStatus.OK:
+          msg = f"unexpected HTTP status: {response.status}"
+          raise RuntimeError(msg)
         text = await response.text()
         self.check_rcpc(text)
         if self.cookie_jar_path:
@@ -129,8 +136,9 @@ class HttpHelper(AioHttpHelperInterface):
         return text
     except RCPCRedirectionError:
       async with self.session.get(url, headers=headers) as response:
-        if response.status != 200:
-          raise RuntimeError(f"unexpected HTTP status: {response.status}")
+        if response.status != HTTPStatus.OK:
+          msg = f"unexpected HTTP status: {response.status}"
+          raise RuntimeError(msg)
         if self.cookie_jar_path:
           self.cookie_jar.save(file_path=self.cookie_jar_path)
         return await response.text()
@@ -138,9 +146,15 @@ class HttpHelper(AioHttpHelperInterface):
       self.logger.error(e)
       return None
 
-  async def async_post(self, url, data, headers=default_headers, csrf=False, **kwargs: Any) -> str:
+  async def async_post(self,
+                       url: str,
+                       data: Any,
+                       headers: dict[str, str] | None = default_headers,
+                       csrf: bool = False,
+                       **kwargs: Any) -> str:
     if self.session is None:
-      raise Exception("Please open_session() before async_get()")
+      msg = "Please open_session() before async_get()"
+      raise Exception(msg)
     if headers is None:
       headers = default_headers
     if csrf and "csrf" in self.tokens:
@@ -151,17 +165,19 @@ class HttpHelper(AioHttpHelperInterface):
       url = self.host + url
     try:
       async with self.session.post(url, headers=headers, data=data, **kwargs) as response:
-        if response.status != 200:
+        if response.status != HTTPStatus.OK:
           self.logger.error("resp:" + str(response))
-          raise RuntimeError(f"unexpected HTTP status: {response.status}")
+          msg = f"unexpected HTTP status: {response.status}"
+          raise RuntimeError(msg)
         self.check_rcpc(await response.text())
         if self.cookie_jar_path:
           self.cookie_jar.save(file_path=self.cookie_jar_path)
         return await response.text()
     except RCPCRedirectionError:
       async with self.session.post(url, headers=headers, data=data) as response:
-        if response.status != 200:
-          raise RuntimeError(f"unexpected HTTP status: {response.status}")
+        if response.status != HTTPStatus.OK:
+          msg = f"unexpected HTTP status: {response.status}"
+          raise RuntimeError(msg)
         if self.cookie_jar_path:
           self.cookie_jar.save(file_path=self.cookie_jar_path)
         return await response.text()
@@ -192,7 +208,8 @@ class HttpHelper(AioHttpHelperInterface):
       print("[+] RCPC redirection detected")
       js = cast("list[_Element]", doc.xpath(".//script[not(@type)]"))
       if len(js) == 0:
-        raise ValueError("RCPC script not found")
+        msg = "RCPC script not found"
+        raise ValueError(msg)
       keys = re.findall(r"[abc]=toNumbers\([^\)]*", js[0].text)
       for k in keys:
         if k[0] == "a":
@@ -201,8 +218,9 @@ class HttpHelper(AioHttpHelperInterface):
           iv = bytes.fromhex(k.split('"')[1])
         elif k[0] == "c":
           ciphertext = bytes.fromhex(k.split('"')[1])
-      if len(key) != 16 or len(iv) != 16 or len(ciphertext) != 16:
-        raise ValueError("AES decryption error")
+      if len(key) != AES_BLOCK_SIZE or len(iv) != AES_BLOCK_SIZE or len(ciphertext) != AES_BLOCK_SIZE:
+        msg = "AES decryption error"
+        raise ValueError(msg)
       c = pyaes.AESModeOfOperationCBC(key, iv=iv)
       plaintext = c.decrypt(ciphertext)
       rcpc = plaintext.hex()
@@ -211,7 +229,7 @@ class HttpHelper(AioHttpHelperInterface):
         self.cookie_jar.save(file_path=self.cookie_jar_path)
       raise RCPCRedirectionError
 
-  def create_form(self, form_data) -> aiohttp.FormData:
+  def create_form(self, form_data: dict[str, Any]) -> aiohttp.FormData:
     form = aiohttp.FormData()
     for k, v in form_data.items():
       form.add_field(k, v)

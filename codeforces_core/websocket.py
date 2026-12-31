@@ -66,9 +66,10 @@ def display_ws(result: Any) -> tuple[bool, Any]:
 #    <meta name="pc" content="yyy"/>
 #   TODO 设计上不太对, handler处理了数据, 结果也抛给了使用者, 应该handler 只关心是否停止, 而transform不应该在handler里处理
 # 这两个可以监听 题目测试时 的通过 百分比 变化
-async def create_contest_ws_task_yield(http: AioHttpHelperInterface, contest_id: str,
+async def create_contest_ws_task_yield(http: AioHttpHelperInterface,
+                                       contest_id: str,
                                        ws_handler: Callable[[Any], tuple[bool, Any]],
-                                       **kw) -> AsyncIterator[SubmissionWSResult]:
+                                       **kw: object) -> AsyncIterator[SubmissionWSResult]:
   """
   This method will use ``http`` to create contest specific websocket, and ``ws_handler`` to handle each ws message
 
@@ -87,7 +88,9 @@ async def create_contest_ws_task_yield(http: AioHttpHelperInterface, contest_id:
   html_data = await http.async_get(f"/contest/{contest_id}/my")
   cc, pc = extract_channel(html_data, logger)[2:4]
   if not (cc and pc):
-    raise ValueError("failed to extract channel for websocket")
+    msg = "failed to extract channel for websocket"
+    raise ValueError(msg)
+
   ws_url = f"wss://pubsub.codeforces.com/ws/s_{pc}/s_{cc}?_={epoch}&tag=&time=&eventid="
   logger.debug(f"pc = {pc}")  # 似乎只会包含自己的
   logger.debug(f"cc = {cc}")  # 似乎和场次有关, 可能包含别人的?

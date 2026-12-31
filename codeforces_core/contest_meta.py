@@ -56,13 +56,14 @@ class ContestPage(BaseModel):
   materials: list[Materials]
 
 
-def parse_problems(resp: str, **kw) -> list[ProblemMeta]:
+def parse_problems(resp: str, **kw: object) -> list[ProblemMeta]:
   logger = extract_common_kwargs(**kw).logger
   soup = BeautifulSoup(resp, "lxml")
   currentContestList = soup.find("div", class_="datatable")
 
   if not isinstance(currentContestList, bs4.Tag):
-    raise ValueError("contest meta datatable not found")
+    msg = "contest meta datatable not found"
+    raise ValueError(msg)
   trs: list[BeautifulSoup] = currentContestList.find_all("tr")
   ret = []
   for i in range(1, len(trs)):
@@ -110,7 +111,7 @@ def parse_materials(resp: str) -> list[Materials]:
   return ret
 
 
-async def async_contest_meta(http: AioHttpHelperInterface, contest_id: str, **kw) -> ContestPage:
+async def async_contest_meta(http: AioHttpHelperInterface, contest_id: str, **kw: object) -> ContestPage:
   """
   This method will use ``http`` to request ``/contest/<contest_id>``, and parse to struct result
 
@@ -148,7 +149,8 @@ async def async_contest_meta(http: AioHttpHelperInterface, contest_id: str, **kw
   soup = BeautifulSoup(resp, "lxml")
   ogtitle = soup_find_bs4Tag(soup, "meta", property="og:title")["content"]
   if not isinstance(ogtitle, str):
-    raise ValueError("og:title not found")
+    msg = "og:title not found"
+    raise ValueError(msg)
   title = ogtitle[len("Dashboard -"):-len("- Codeforces")].strip()
   problems = parse_problems(resp, **kw)
   for problem in problems:

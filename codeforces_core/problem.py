@@ -44,7 +44,7 @@ class ParseProblemResult(BaseModel):
   file_path: str = ""
 
 
-async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: str, **kw) -> ParseProblemResult:
+async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: str, **kw: object) -> ParseProblemResult:
   """
   This method will use ``http`` to request ``/contest/<contest_id>/problems``, and parse to struct result
 
@@ -80,17 +80,20 @@ async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: st
   # TODO implememt soup_find function to assert type for mypy
   match_groups = soup.find("div", attrs={"class": "title"})
   if not isinstance(match_groups, bs4.Tag):
-    raise ValueError("problem title div not found")
+    msg = "problem title div not found"
+    raise ValueError(msg)
   problem.title = str(match_groups.string)[2:].strip(" \r\n")
 
   match_groups = soup.find(name="div", attrs={"class": "time-limit"})
   if not isinstance(match_groups, bs4.Tag):
-    raise ValueError("time-limit div not found")
+    msg = "time-limit div not found"
+    raise ValueError(msg)
   problem.time_limit = str(match_groups.contents[-1]).strip()
 
   match_groups = soup.find(name="div", attrs={"class": "memory-limit"})
   if not isinstance(match_groups, bs4.Tag):
-    raise ValueError("memory-limit div not found")
+    msg = "memory-limit div not found"
+    raise ValueError(msg)
   problem.mem_limit = str(match_groups.contents[-1]).strip()
 
   match_groups = soup.find(name="div", attrs={"class": "problem-statement"})
@@ -99,13 +102,15 @@ async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: st
 
   match_groups = soup.find(name="div", attrs={"class": "sample-test"})
   if not isinstance(match_groups, bs4.Tag):
-    raise ValueError("sample-test div not found")
+    msg = "sample-test div not found"
+    raise ValueError(msg)
   problem.test_cases.clear()
   if match_groups:
     test_case_inputs = match_groups.find_all(name="div", attrs={"class": "input"})
     test_case_outputs = match_groups.find_all(name="div", attrs={"class": "output"})
     if len(test_case_inputs) != len(test_case_outputs):  # may not? in April fool contest
-      raise ValueError("input/output test case count mismatch")
+      msg = "input/output test case count mismatch"
+      raise ValueError(msg)
     for i in range(len(test_case_inputs)):
       t_in = test_case_inputs[i].find(name="pre").get_text("\n").strip(" \r\n")
       t_out = test_case_outputs[i].find(name="pre").get_text("\n").strip(" \r\n")

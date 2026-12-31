@@ -2,6 +2,8 @@ import os
 
 import pytest
 
+from codeforces_core.contest_list import CodeforcesUser, async_contest_list, parse_contest_list_page
+
 from ..constant import mock_file, test_dir
 from ..helper.MockAioHttpHelper import MockAioHttpHelper
 
@@ -10,8 +12,6 @@ pytest_plugins = ("pytest_asyncio", )
 
 @pytest.mark.asyncio
 async def test_async_contest_list() -> None:
-  from codeforces_core.contest_list import CodeforcesUser, async_contest_list
-
   mahh = MockAioHttpHelper()
 
   result = await async_contest_list(mahh)
@@ -89,8 +89,6 @@ async def test_async_contest_list() -> None:
 
 @pytest.mark.asyncio
 async def test_async_contest_list2() -> None:
-  from codeforces_core.contest_list import CodeforcesUser, parse_contest_list_page
-
   with open(mock_file("contests_2.html")) as f:
     html_str = f.read()
 
@@ -123,8 +121,6 @@ async def test_async_contest_list2() -> None:
 
 
 def test_contest_list_page_18() -> None:
-  from codeforces_core.contest_list import CodeforcesUser, parse_contest_list_page
-
   path = os.path.join(test_dir, "unit/mock", "contest_list_18.html")
   with open(path) as f:
     html = f.read()

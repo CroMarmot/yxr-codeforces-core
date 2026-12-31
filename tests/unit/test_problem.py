@@ -1,6 +1,6 @@
 import pytest
 
-from codeforces_core.problem import ParseProblemResult
+from codeforces_core.problem import ParseProblemResult, async_problem
 
 from ..helper.MockAioHttpHelper import MockAioHttpHelper
 
@@ -9,7 +9,6 @@ pytest_plugins = ("pytest_asyncio", )
 
 @pytest.mark.asyncio
 async def test_async_problems() -> None:
-  from codeforces_core.problem import async_problem
   mahh = MockAioHttpHelper()
 
   result = await async_problem(mahh, contest_id="1779", level="F")

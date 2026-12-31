@@ -112,7 +112,7 @@ class MockAioHttpHelper(AioHttpHelperInterface):
       self.listeners[event] = []
     self.listeners[event].append(fn)
 
-  def create_form(self, form_data) -> aiohttp.FormData:
+  def create_form(self, form_data: dict[str, str]) -> aiohttp.FormData:
     form = aiohttp.FormData()
     for k, v in form_data.items():
       form.add_field(k, v)

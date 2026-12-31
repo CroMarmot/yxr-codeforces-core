@@ -3,10 +3,18 @@ import os
 import pytest
 
 # src
+from codeforces_core.account import async_login
+from codeforces_core.contest_register import RegisterResultMsg, async_register
 from codeforces_core.httphelper import HttpHelper
 
 # test
 from . import test_e2e_dir
+
+try:
+  from .e2e_test_config import handle, password
+except ImportError:
+  handle = ""
+  password = ""
 
 E2E_CONFIG_FILE = os.path.join(test_e2e_dir, "e2e_test_config.py")
 
@@ -15,12 +23,10 @@ pytest_plugins = ("pytest_asyncio", )
 
 @pytest.mark.asyncio
 async def test_e2e_register() -> None:
-  from codeforces_core.account import async_login
-  from codeforces_core.contest_register import RegisterResultMsg, async_register
   if not os.path.exists(E2E_CONFIG_FILE):
-    raise Exception("e2e config file [e2e_test_config.py] not found")
+    msg = "e2e config file [e2e_test_config.py] not found"
+    raise Exception(msg)
 
-  from .e2e_test_config import handle, password
   # token_path = os.path.join(test_e2e_dir, '.temp/token')
   # cookie_jar_path = os.path.join(test_e2e_dir, '.temp/cookie_jar')
   # http = HttpHelper(token_path=token_path, cookie_jar_path=cookie_jar_path)

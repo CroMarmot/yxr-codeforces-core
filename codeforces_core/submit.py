@@ -15,8 +15,12 @@ from .url import problem_url_parse
 from .util import typedxpath
 
 
-async def async_submit(http: AioHttpHelperInterface, contest_id: str, level: str, file_path: str, lang_id: str,
-                       **kw) -> tuple[str, str]:
+async def async_submit(http: AioHttpHelperInterface,
+                       contest_id: str,
+                       level: str,
+                       file_path: str,
+                       lang_id: str,
+                       **kw: object) -> tuple[str, str]:
   """
   This method will use ``http`` to post submit
 
@@ -116,7 +120,8 @@ async def async_submit(http: AioHttpHelperInterface, contest_id: str, level: str
     return "", ""
 
   if status.url.split("/")[-1] != level.upper():
-    raise ValueError(f"submission status url mismatch: {status.url}")
+    msg = f"submission status url mismatch: {status.url}"
+    raise ValueError(msg)
   return status.id, resp
 
 
@@ -226,8 +231,9 @@ def parse_submit_status(html_page: str) -> list[SubmissionPageResult]:
   return ret
 
 
-async def async_fetch_submission_page(http: AioHttpHelperInterface, problem_url: str,
-                                      **kw) -> list[SubmissionPageResult]:
+async def async_fetch_submission_page(http: AioHttpHelperInterface,
+                                      problem_url: str,
+                                      **kw: object) -> list[SubmissionPageResult]:
   contest_id, problem_key = problem_url_parse(problem_url)
   # 正常是 302 -> https://codeforces.com/contest/<contest id>/my
   html_page = await http.async_get(f"/contest/{contest_id}/my")
