@@ -21,7 +21,7 @@ Lib in use
 
 - BeautifulSoup4_ and ``lxml`` for parse html
 
-- yapf_ for code linting
+- ruff_ for code linting and formatting
 
 - ``pydantic`` for data models and transform between class and dict
 
@@ -30,6 +30,6 @@ Lib in use
 
 .. _BeautifulSoup4: https://beautiful-soup-4.readthedocs.io/
 
-.. _yapf: https://github.com/google/yapf
+.. _ruff: https://docs.astral.sh/ruff/
 
 .. _requests: https://requests.readthedocs.io/en/latest/
