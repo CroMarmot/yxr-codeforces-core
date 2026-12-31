@@ -46,7 +46,7 @@ def parse_div(title: str) -> list[str]:
   return r
 
 
-# 获取已经解决的 统计
+# 获取已解决题目统计：原始响应写入 solved_path，返回解析后的 JSON
 async def async_solved_count(http: AioHttpHelperInterface, solved_path: str) -> object:
   solved_string = await http.async_post("/data/contests", {"action": "getSolvedProblemCountsByContest"}, csrf=True)
   solved_json = json.loads(solved_string)

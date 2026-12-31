@@ -142,6 +142,7 @@ class SubmissionStatus(StrEnum):
   UNKNOWN = "UNKNOWN"
 
 
+# 部分字符串是 Codeforces 在节日活动期间替换显示的判决文案（如新年），并非拼写错误
 def parse_page_verdict(verdict: str) -> SubmissionStatus:  # noqa: C901, PLR0911
   if verdict.startswith(("Running", "Loading presents for flight", "Loading presents onto the sleigh")):
     return SubmissionStatus.RUNNING

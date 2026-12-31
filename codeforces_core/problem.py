@@ -82,6 +82,7 @@ async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: st
   if not isinstance(match_groups, bs4.Tag):
     msg = "problem title div not found"
     raise TypeError(msg)
+  # 标题以 "A. " 这类题号前缀开头，去掉首两个字符
   problem.title = str(match_groups.string)[2:].strip(" \r\n")
 
   match_groups = soup.find(name="div", attrs={"class": "time-limit"})

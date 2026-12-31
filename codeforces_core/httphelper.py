@@ -115,6 +115,12 @@ class HttpHelper(AioHttpHelperInterface):
                       url: str,
                       headers: dict[str, str] | None = None,
                       csrf: bool = False) -> str:
+    """
+    发送 GET 请求并返回响应文本。
+
+    遇到 RCPC 校验页会自动重试一次; 若 ``csrf=True`` 且已持有 csrf token, 则附加
+    ``X-Csrf-Token``; 网络异常 (``aiohttp.ClientError``/``TimeoutError``) 记录日志后返回 ``None``。
+    """
     if self.session is None:
       msg = "Please open_session() before async_get()"
       raise Exception(msg)
@@ -154,6 +160,12 @@ class HttpHelper(AioHttpHelperInterface):
                        csrf: bool = False,
                        # 透传 aiohttp 请求参数，类型无法精确描述
                        **kwargs: Any) -> str:  # noqa: ANN401
+    """
+    发送 POST 请求并返回响应文本。
+
+    其余行为与 ``async_get`` 一致: RCPC 自动重试一次, ``csrf=True`` 时在已有 token 下附加
+    ``X-Csrf-Token``, 网络异常记录日志后返回 ``None``。
+    """
     if self.session is None:
       msg = "Please open_session() before async_get()"
       raise Exception(msg)
@@ -204,6 +216,13 @@ class HttpHelper(AioHttpHelperInterface):
     return None
 
   def check_rcpc(self, html_data: str) -> None:
+    """
+    检测 RCPC 反爬校验页并在需要时更新 RCPC cookie。
+
+    页面加载 ``/aes.min.js`` 时, 从内联脚本提取并 AES-CBC 解密出 ``RCPC`` cookie,
+    写入 cookie jar 后抛出 ``RCPCRedirectionError``, 作为控制流让 ``async_get`` /
+    ``async_post`` 用新 cookie 重试一次。
+    """
     doc = html.fromstring(html_data)
     aesmin = cast("list[_Element]", doc.xpath(".//script[@type='text/javascript' and @src='/aes.min.js']"))
     if len(aesmin) > 0:
@@ -244,6 +263,7 @@ class HttpHelper(AioHttpHelperInterface):
         async for msg in ws:
           if msg.type == aiohttp.WSMsgType.TEXT:
             js = json.loads(msg.data)
+            # Codeforces websocket 消息的 text 字段本身是 JSON 字符串，需要二次解析
             js["text"] = json.loads(js["text"])
 
             endwatch, obj = callback(js)

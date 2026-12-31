@@ -39,6 +39,7 @@ def typedxpath(el: ElementBase, s: str) -> list[ElementBase]:
 
 
 def calc_tta(_39ce7: str) -> str:
+  """根据 cookie ``39ce7`` 计算登录/设置表单需要的 ``_tta`` 校验值 (复现页面 JS 挑战算法)。"""
   n = len(_39ce7)
   c = 0
   _tta = 0

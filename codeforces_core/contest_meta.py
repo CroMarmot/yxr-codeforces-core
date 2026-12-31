@@ -103,6 +103,7 @@ def parse_materials(resp: str) -> list[Materials]:
   captions = cast("list[_Element]", doc.xpath('.//div[@class="caption titled"]'))
   ret = []
   for c in captions:
+    # caption 文本前有锚点符号，去掉首字符
     title = c.text[1:].strip()
     if title != "Contest materials":
       continue

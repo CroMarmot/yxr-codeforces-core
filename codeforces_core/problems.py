@@ -14,6 +14,7 @@ def extract_testcases(tags: list[_Element]) -> list[str]:
   for i in tags:
     pop_element(i.xpath('.//div[@class="title"]')[0])
     divs = i.xpath(".//div[@class]")
+    # 常规页面样例在 <pre> 中直接取文本；部分页面每行是 div，按 class 分组收集后拼接
     if len(divs) == 0:
       ret.append("\n".join([t.strip() for t in i.itertext()]))
     else:

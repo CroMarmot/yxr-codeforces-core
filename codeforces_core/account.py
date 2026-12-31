@@ -43,6 +43,7 @@ async def async_fetch_logged_in(http: AioHttpHelperInterface,
                                 **kw: object) -> tuple[bool, str]:
   """
   Auto update token
+
   return bool(is_logged_in), html_data
   """
   logger = extract_common_kwargs(**kw).logger
@@ -61,6 +62,12 @@ async def async_fetch_logged_in(http: AioHttpHelperInterface,
 # No exception, handler inside
 def extract_channel(html_data: str,
                     logger: logging.Logger | None = None) -> tuple[str, str, str, str, str, str, str]:
+  """
+  从页面提取登录/会话相关的 channel 字段。
+
+  返回值为 ``(uc, usmc, cc, pc, csrf_token, ftaa, bfaa)``, 缺失项以空字符串填充;
+  ``ftaa``/``bfaa`` 为随机生成的反爬设备指纹字段。
+  """
   if not html_data:
     return "", "", "", "", "", "", ""
   doc = html.fromstring(html_data)
