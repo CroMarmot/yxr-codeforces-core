@@ -27,6 +27,6 @@ async def test_e2e_settings_rank():
   result = await async_login(http=http, handle=handle, password=password)
   assert (result.success)
   assert is_user_logged_in(result.html)
-  html_data = await async_settings_rank(http=http, rank=RankEnum.NEWBIE, password=password)
+  await async_settings_rank(http=http, rank=RankEnum.NEWBIE, password=password)
   await http.close_session()
   assert False

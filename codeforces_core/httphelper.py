@@ -109,7 +109,7 @@ class HttpHelper(AioHttpHelperInterface):
   async def async_get(self, url, headers=None, csrf=False):
     if self.session is None:
       raise Exception('Please open_session() before async_get()')
-    if headers == None:
+    if headers is None:
       headers = default_headers
     if csrf and 'csrf' in self.tokens:
       headers = add_header({'X-Csrf-Token': self.tokens['csrf']}, headers=headers)

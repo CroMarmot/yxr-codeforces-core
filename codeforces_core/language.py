@@ -40,7 +40,7 @@ async def async_language(http: AioHttpHelperInterface, **kw) -> List[Lang]:
         asyncio.run(demo())
   """
   # login before
-  resp = await http.async_get(f'/problemset/submit')
+  resp = await http.async_get('/problemset/submit')
   ret: List[Lang] = []
   soup = BeautifulSoup(resp, 'lxml')
   tags = soup.find('select', attrs={'name': 'programTypeId'})

@@ -48,9 +48,6 @@ class MockAioHttpHelper(AioHttpHelperInterface):
     super().__init__()
     self.listeners = {}
 
-  def create_form(form_data: Dict[str, Any]) -> aiohttp.FormData:
-    assert (False)
-
   async def async_get(self, url: str) -> str:
     if BEFORE_ASYNC_GET in self.listeners:
       for fn in self.listeners[BEFORE_ASYNC_GET]:
@@ -139,6 +136,6 @@ class MockAioHttpHelper(AioHttpHelperInterface):
       # No url matched
       print("POST", url)
       assert (False)
-    except Exception as e:
+    except Exception:
       # session closed?
       return

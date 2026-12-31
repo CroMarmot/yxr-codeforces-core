@@ -8,6 +8,7 @@ from lxml.html import HtmlMixin
 from pydantic import BaseModel, Field
 
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
+from .kwargs import extract_common_kwargs
 from .util import soup_find_bs4Tag
 
 
@@ -54,7 +55,8 @@ class ContestPage(BaseModel):
   materials: List[Materials]
 
 
-def parse_problems(resp: str) -> List[ProblemMeta]:
+def parse_problems(resp: str, **kw) -> List[ProblemMeta]:
+  logger = extract_common_kwargs(**kw).logger
   soup = BeautifulSoup(resp, 'lxml')
   currentContestList = soup.find('div', class_='datatable')
 
@@ -84,8 +86,8 @@ def parse_problems(resp: str) -> List[ProblemMeta]:
         t, m = limit.split(',')
         row.time_limit_msec = int(float(t.strip().split(' ')[0]) * 1000)
         row.memory_limit_kb = int(float(m.strip().split(' ')[0]) * 1000)
-      except:
-        pass
+      except Exception as e:
+        logger.debug(f'parse_problems: failed to parse limit "{limit}": {e}')
 
     ret.append(row)
   return ret
@@ -145,7 +147,7 @@ async def async_contest_meta(http: AioHttpHelperInterface, contest_id: str, **kw
   ogtitle = soup_find_bs4Tag(soup, 'meta', property="og:title")['content']
   assert isinstance(ogtitle, str)
   title = ogtitle[len('Dashboard -'):-len('- Codeforces')].strip()
-  problems = parse_problems(resp)
+  problems = parse_problems(resp, **kw)
   for problem in problems:
     problem.contest_id = contest_id
 

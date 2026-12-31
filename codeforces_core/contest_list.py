@@ -39,7 +39,7 @@ def parse_div(title: str) -> List[str]:
     for i in range(1, 5):
       if re.compile("Div\\. ?" + str(i)).search(title):
         r += [str(i)]
-  elif not "unrated" in title.lower():
+  elif "unrated" not in title.lower():
     r += ["C"]
   return r
 
