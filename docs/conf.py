@@ -106,7 +106,7 @@ def _setup_language_navigation(app: Sphinx) -> None:
     builder = app.builder
     root_doctree = env.get_doctree("zh/index")
 
-    def toctree(**kwargs):
+    def toctree(**kwargs: object) -> str:
       resolved = []
       for node in root_doctree.findall(addnodes.toctree):
         result = TocTree(env).resolve(
