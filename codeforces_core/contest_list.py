@@ -1,8 +1,8 @@
 import json
 import re
-from typing import List
-import bs4
 from datetime import datetime, timedelta
+
+import bs4
 from bs4 import BeautifulSoup
 from pydantic import BaseModel
 
@@ -21,7 +21,7 @@ class CodeforcesUser(BaseModel):
 class ContestListItem(BaseModel):
   id: int
   title: str
-  authors: List[CodeforcesUser]
+  authors: list[CodeforcesUser]
   start: int  # timestamp
   length: str
   participants: str
@@ -29,11 +29,11 @@ class ContestListItem(BaseModel):
   # only for upcoming
   registered: bool
   # ['D','1','2'], ['C']
-  Div: List[str]
+  Div: list[str]
 
 
-def parse_div(title: str) -> List[str]:
-  r: List[str] = []
+def parse_div(title: str) -> list[str]:
+  r: list[str] = []
   if "Div." in title:
     r += ["D"]
     for i in range(1, 5):
@@ -69,20 +69,20 @@ def is_contest_running(item: ContestListItem) -> bool:
 
 
 class ContestList(BaseModel):
-  upcomming: List[ContestListItem]
-  history: List[ContestListItem]
+  upcomming: list[ContestListItem]
+  history: list[ContestListItem]
 
 
-def parse_contest_list(el: bs4.Tag, upcoming: bool, **kw) -> List[ContestListItem]:
+def parse_contest_list(el: bs4.Tag, upcoming: bool, **kw) -> list[ContestListItem]:
   logger = extract_common_kwargs(**kw).logger
-  contests: List[ContestListItem] = []
+  contests: list[ContestListItem] = []
 
   for c in soup_findall(el, "tr", {"data-contestid": True}):
     try:
       cid = int(c.attrs["data-contestid"])
       td = soup_findall(c, "td")
       title = td[0].text.lstrip().splitlines()[0]
-      authors: List[CodeforcesUser] = [
+      authors: list[CodeforcesUser] = [
           CodeforcesUser(
               class__=a.attrs["class"][1],
               profile=a.attrs["href"],
@@ -103,9 +103,7 @@ def parse_contest_list(el: bs4.Tag, upcoming: bool, **kw) -> List[ContestListIte
         msg: str = re.sub("\\s+", " ", td[5].getText().strip())
         if msg.startswith("Registration completed"):  # 完成注册
           registered = True
-        elif msg.startswith("Before registration"):  # Before registration 3 days 还未开放注册 注册人数
-          registered = False
-        elif msg.startswith("Register"):  # 开放注册
+        elif msg.startswith("Before registration") or msg.startswith("Register"):  # Before registration 3 days 还未开放注册 注册人数
           registered = False
 
         if msg.startswith("Registration completed") or msg.startswith("Register"):  # 开放注册
@@ -155,33 +153,34 @@ def parse_contest_list_page(html_str: str, **kw) -> ContestList:
 # This function is to simulate web request, do not do the cache
 async def async_contest_list(http: AioHttpHelperInterface, page: int = 1, **kw) -> ContestList:
   """
-    This method will use ``http`` for get contests page, you can both login or not login
+  This method will use ``http`` for get contests page, you can both login or not login
 
-    :param page: the page in url
+  :param page: the page in url
 
-    :returns: the result
+  :returns: the result
 
-    Examples:
+  Examples:
 
-    .. code-block::
+  .. code-block::
 
-        import asyncio
-        from codeforces_core.httphelper import HttpHelper
-        from codeforces_core.contest_list import async_contest_list
+      import asyncio
+      from codeforces_core.httphelper import HttpHelper
+      from codeforces_core.contest_list import async_contest_list
 
-        async def demo():
-          # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')
-          http = HttpHelper(token_path='', cookie_jar_path='')
-          await http.open_session()
-          # you can login before get list
-          result = await async_contest_list(http=http)
-          for c in result.upcomming[:5]:
-              print(c)
-          for c in result.history[:5]:
-              print(c)
-          await http.close_session()
+      async def demo():
+        # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')
+        http = HttpHelper(token_path='', cookie_jar_path='')
+        await http.open_session()
+        # you can login before get list
+        result = await async_contest_list(http=http)
+        for c in result.upcomming[:5]:
+            print(c)
+        for c in result.history[:5]:
+            print(c)
+        await http.close_session()
 
-        asyncio.run(demo())
-    """
+      asyncio.run(demo())
+
+  """
   html_str = await http.async_get(f"/contests/page/{page}?complete=true")
   return parse_contest_list_page(html_str, **kw)

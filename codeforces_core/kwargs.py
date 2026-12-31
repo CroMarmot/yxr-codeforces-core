@@ -13,5 +13,5 @@ class ExtractResult(BaseModel):
 
 def extract_common_kwargs(**kwargs) -> ExtractResult:
   # TODO env log level
-  logger = kwargs['logger'] if 'logger' in kwargs else create_logger(LIB_NAME)
+  logger = kwargs["logger"] if "logger" in kwargs else create_logger(LIB_NAME)
   return ExtractResult(logger=logger)

@@ -1,7 +1,8 @@
 from enum import Enum
-from typing import List, cast
-from bs4 import BeautifulSoup
+from typing import cast
+
 import bs4
+from bs4 import BeautifulSoup
 from lxml import html
 from lxml.etree import _Element
 from lxml.html import HtmlMixin
@@ -19,20 +20,20 @@ class E_STATUS(str, Enum):
 
 
 class ProblemMeta(BaseModel):
-  id: str = ''
-  url: str = ''
-  name: str = ''
-  passed: str = ''  # number of passed submission in contest
+  id: str = ""
+  url: str = ""
+  name: str = ""
+  passed: str = ""  # number of passed submission in contest
   status: E_STATUS = E_STATUS.NOT_SUBMITTED
   time_limit_msec: int = 0
   memory_limit_kb: int = 0
-  contest_id: str = ''
+  contest_id: str = ""
 
 
 class ContestMeta(BaseModel):
-  id: str = ''
-  url: str = ''
-  problems: List[ProblemMeta] = Field(default_factory=list)
+  id: str = ""
+  url: str = ""
+  problems: list[ProblemMeta] = Field(default_factory=list)
 
 
 class Questions(BaseModel):
@@ -50,42 +51,42 @@ class ContestPage(BaseModel):
   id: str
   url: str
   title: str
-  problems: List[ProblemMeta]
+  problems: list[ProblemMeta]
   # questions: List[Questions]
-  materials: List[Materials]
+  materials: list[Materials]
 
 
-def parse_problems(resp: str, **kw) -> List[ProblemMeta]:
+def parse_problems(resp: str, **kw) -> list[ProblemMeta]:
   logger = extract_common_kwargs(**kw).logger
-  soup = BeautifulSoup(resp, 'lxml')
-  currentContestList = soup.find('div', class_='datatable')
+  soup = BeautifulSoup(resp, "lxml")
+  currentContestList = soup.find("div", class_="datatable")
 
   assert isinstance(currentContestList, bs4.Tag)
-  trs: List[BeautifulSoup] = currentContestList.find_all('tr')
+  trs: list[BeautifulSoup] = currentContestList.find_all("tr")
   ret = []
   for i in range(1, len(trs)):
-    tds = trs[i].find_all('td')
+    tds = trs[i].find_all("td")
     namediv = tds[1].div.div
     row = ProblemMeta(
         id=tds[0].get_text().strip(),
-        url=tds[0].find('a')['href'],
+        url=tds[0].find("a")["href"],
         name=namediv.get_text().strip(),
-        passed=tds[3].get_text().split('x')[-1].strip(),
+        passed=tds[3].get_text().split("x")[-1].strip(),
     )
 
-    if 'class' in trs[i].attrs:
-      classes: str = trs[i].attrs['class']  # mypy ?, List[str]
-      if 'accepted-problem' in classes:
+    if "class" in trs[i].attrs:
+      classes: str = trs[i].attrs["class"]  # mypy ?, List[str]
+      if "accepted-problem" in classes:
         row.status = E_STATUS.AC
-      elif 'rejected-problem' in classes:
+      elif "rejected-problem" in classes:
         row.status = E_STATUS.ERROR
-    limit = tds[1].find('div', class_="notice").get_text().strip()
-    if limit.startswith('standard input/output'):
-      limit = limit[len('standard input/output'):].strip()
+    limit = tds[1].find("div", class_="notice").get_text().strip()
+    if limit.startswith("standard input/output"):
+      limit = limit[len("standard input/output"):].strip()
       try:
-        t, m = limit.split(',')
-        row.time_limit_msec = int(float(t.strip().split(' ')[0]) * 1000)
-        row.memory_limit_kb = int(float(m.strip().split(' ')[0]) * 1000)
+        t, m = limit.split(",")
+        row.time_limit_msec = int(float(t.strip().split(" ")[0]) * 1000)
+        row.memory_limit_kb = int(float(m.strip().split(" ")[0]) * 1000)
       except Exception as e:
         logger.debug(f'parse_problems: failed to parse limit "{limit}": {e}')
 
@@ -93,60 +94,60 @@ def parse_problems(resp: str, **kw) -> List[ProblemMeta]:
   return ret
 
 
-def parse_materials(resp: str) -> List[Materials]:
+def parse_materials(resp: str) -> list[Materials]:
   doc = html.fromstring(resp)
-  captions = cast(List[_Element], doc.xpath('.//div[@class="caption titled"]'))
+  captions = cast("list[_Element]", doc.xpath('.//div[@class="caption titled"]'))
   ret = []
   for c in captions:
     title = c.text[1:].strip()
-    if title != 'Contest materials':
+    if title != "Contest materials":
       continue
-    links = cast(List[_Element], c.getparent().xpath('.//a[@href]'))
+    links = cast("list[_Element]", c.getparent().xpath(".//a[@href]"))
     for a in links:
-      title_text = str(cast(HtmlMixin, html.fromstring(a.get('title'))).text_content())
-      ret.append(Materials(text=title_text, url=a.get('href')))
+      title_text = str(cast("HtmlMixin", html.fromstring(a.get("title"))).text_content())
+      ret.append(Materials(text=title_text, url=a.get("href")))
   return ret
 
 
 async def async_contest_meta(http: AioHttpHelperInterface, contest_id: str, **kw) -> ContestPage:
   """
-    This method will use ``http`` to request ``/contest/<contest_id>``, and parse to struct result
+  This method will use ``http`` to request ``/contest/<contest_id>``, and parse to struct result
 
-    :param http: AioHttpHelperInterface 
-    :param contest_id: contest id in url
+  :param http: AioHttpHelperInterface 
+  :param contest_id: contest id in url
 
-    :returns: parsed structured result 
+  :returns: parsed structured result 
 
-    Examples:
+  Examples:
 
-    .. code-block::
+  .. code-block::
 
-        import asyncio
-        from codeforces_core.httphelper import HttpHelper
-        from codeforces_core.contest_meta import async_contest_meta
+      import asyncio
+      from codeforces_core.httphelper import HttpHelper
+      from codeforces_core.contest_meta import async_contest_meta
 
-        async def demo():
-          # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')
-          http = HttpHelper(token_path='', cookie_jar_path='')
-          await http.open_session()
-          # you can login before request
-          result = await async_contest_meta(http=http, contest_id = '1779')
-          print(result.id)
-          print(result.title)
-          print(result.url)
-          print(result.problems)
-          print(result.materials)
-          await http.close_session()
+      async def demo():
+        # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')
+        http = HttpHelper(token_path='', cookie_jar_path='')
+        await http.open_session()
+        # you can login before request
+        result = await async_contest_meta(http=http, contest_id = '1779')
+        print(result.id)
+        print(result.title)
+        print(result.url)
+        print(result.problems)
+        print(result.materials)
+        await http.close_session()
 
-        asyncio.run(demo())
+      asyncio.run(demo())
+
   """
-
   url = f"/contest/{contest_id}"
   resp = await http.async_get(url)
-  soup = BeautifulSoup(resp, 'lxml')
-  ogtitle = soup_find_bs4Tag(soup, 'meta', property="og:title")['content']
+  soup = BeautifulSoup(resp, "lxml")
+  ogtitle = soup_find_bs4Tag(soup, "meta", property="og:title")["content"]
   assert isinstance(ogtitle, str)
-  title = ogtitle[len('Dashboard -'):-len('- Codeforces')].strip()
+  title = ogtitle[len("Dashboard -"):-len("- Codeforces")].strip()
   problems = parse_problems(resp, **kw)
   for problem in problems:
     problem.contest_id = contest_id

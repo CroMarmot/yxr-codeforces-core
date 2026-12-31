@@ -1,4 +1,5 @@
-from typing import List, cast
+from typing import cast
+
 import bs4
 from lxml import html
 from lxml.etree import ElementBase
@@ -25,13 +26,13 @@ def soup_find_bs4Tag(soup: bs4.Tag, *args, **kwargs) -> bs4.Tag:
   return result
 
 
-def soup_findall(soup: bs4.Tag, *args, **kwargs) -> List[bs4.Tag]:
+def soup_findall(soup: bs4.Tag, *args, **kwargs) -> list[bs4.Tag]:
   result = soup.find_all(*args, **kwargs)
-  return cast(List[bs4.Tag], result)
+  return cast("list[bs4.Tag]", result)
 
 
-def typedxpath(el: ElementBase, s: str) -> List[ElementBase]:
-  return cast(List[ElementBase], el.xpath(s))
+def typedxpath(el: ElementBase, s: str) -> list[ElementBase]:
+  return cast("list[ElementBase]", el.xpath(s))
 
 
 def calc_tta(_39ce7):
@@ -45,7 +46,7 @@ def calc_tta(_39ce7):
     if c % 2 == 0:
       _tta *= 2
     if c > 0:
-      _tta -= ((ord(_39ce7[c // 2]) // 2)) * (_tta % 5)
+      _tta -= (ord(_39ce7[c // 2]) // 2) * (_tta % 5)
     while _tta < 0:
       _tta += 1009
     while _tta >= 1009:

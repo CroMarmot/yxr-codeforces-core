@@ -1,5 +1,6 @@
+from collections.abc import AsyncIterator, Callable
 from time import time
-from typing import Any, Callable, Tuple, AsyncIterator
+from typing import Any
 
 from .account import extract_channel
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
@@ -8,7 +9,7 @@ from .submit import SubmissionWSResult
 
 
 # return (end watch?, transform result)
-def display_ws(result: Any) -> Tuple[bool, Any]:
+def display_ws(result: Any) -> tuple[bool, Any]:
   print(result)
   return False, result
 
@@ -66,20 +67,20 @@ def display_ws(result: Any) -> Tuple[bool, Any]:
 #   TODO 设计上不太对, handler处理了数据, 结果也抛给了使用者, 应该handler 只关心是否停止, 而transform不应该在handler里处理
 # 这两个可以监听 题目测试时 的通过 百分比 变化
 async def create_contest_ws_task_yield(http: AioHttpHelperInterface, contest_id: str,
-                                       ws_handler: Callable[[Any], Tuple[bool, Any]],
+                                       ws_handler: Callable[[Any], tuple[bool, Any]],
                                        **kw) -> AsyncIterator[SubmissionWSResult]:
   """
-    This method will use ``http`` to create contest specific websocket, and ``ws_handler`` to handle each ws message
+  This method will use ``http`` to create contest specific websocket, and ``ws_handler`` to handle each ws message
 
-    :param http: AioHttpHelperInterface
-    :param contest_id: contest id in the url
-    :param ws_handler: function to handler messages
+  :param http: AioHttpHelperInterface
+  :param contest_id: contest id in the url
+  :param ws_handler: function to handler messages
 
-    :returns: the task which run ws
+  :returns: the task which run ws
 
-    Examples:
-
+  Examples:
     See docstring of :py:func:`codeforces_core.submit.async_submit()`
+
   """
   logger = extract_common_kwargs(**kw).logger
   epoch = int(time() * 1000)  # s -> ms

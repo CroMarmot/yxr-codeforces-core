@@ -1,12 +1,14 @@
 from abc import abstractmethod
-from typing import Any, Callable, Dict, Optional, Protocol, Tuple, AsyncIterator
+from collections.abc import AsyncIterator, Callable
+from typing import Any, Protocol
+
 import aiohttp
 
 
 class AioHttpHelperInterface(Protocol):
 
   @abstractmethod
-  def create_form(self, form_data: Dict[str, Any]) -> aiohttp.FormData:
+  def create_form(self, form_data: dict[str, Any]) -> aiohttp.FormData:
     raise NotImplementedError
 
   @abstractmethod
@@ -26,11 +28,11 @@ class AioHttpHelperInterface(Protocol):
     raise NotImplementedError
 
   @abstractmethod
-  def get_tokens(self) -> Dict[str, str]:
+  def get_tokens(self) -> dict[str, str]:
     raise NotImplementedError
 
   @abstractmethod
-  def get_cookie(self, host: str, key: str) -> Optional[str]:
+  def get_cookie(self, host: str, key: str) -> str | None:
     raise NotImplementedError
 
   @abstractmethod
@@ -39,7 +41,7 @@ class AioHttpHelperInterface(Protocol):
 
   # TODO move call back out
   @abstractmethod
-  async def websockets(self, url: str, callback: Callable[[Any], Tuple[bool, Any]]) -> AsyncIterator[Any]:
+  async def websockets(self, url: str, callback: Callable[[Any], tuple[bool, Any]]) -> AsyncIterator[Any]:
     raise NotImplementedError
     # mypy type hint https://github.com/python/mypy/issues/5070
     yield 0

@@ -1,7 +1,7 @@
 # POST
 
 from enum import Enum
-from typing import Union
+
 from codeforces_core.constants import CF_HOST
 from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
 from codeforces_core.kwargs import extract_common_kwargs
@@ -26,45 +26,46 @@ class RankEnum(str, Enum):
 
 
 # `|` in python3.10
-async def async_settings_rank(http: AioHttpHelperInterface, rank: RankEnum, password: str, **kw) -> Union[bool, None]:
+async def async_settings_rank(http: AioHttpHelperInterface, rank: RankEnum, password: str, **kw) -> bool | None:
   """
-    every new year, you can change your rank with magic
+  Every new year, you can change your rank with magic
 
-    :param rank: RankEnum 
-    :param password: Codeforces password
+  :param rank: RankEnum 
+  :param password: Codeforces password
 
-    :returns: if it is successful post
+  :returns: if it is successful post
 
-    Examples:
+  Examples:
 
-    .. code-block::
+  .. code-block::
 
-        import asyncio
-        from codeforces_core.account import async_login 
-        from codeforces_core.settings import RankEnum, async_settings_rank
-        from codeforces_core.httphelper import HttpHelper
+      import asyncio
+      from codeforces_core.account import async_login 
+      from codeforces_core.settings import RankEnum, async_settings_rank
+      from codeforces_core.httphelper import HttpHelper
 
-        async def demo():
-          # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')
-          http = HttpHelper(token_path='', cookie_jar_path='')
-          await http.open_session()
-          password = '<password>'
-          result = await async_login(http=http, handle='<handle>', password=password)
-          assert(result.success)
-          html_data = await async_settings_rank(http=http,rank=RankEnum.NEWBIE,password=password)
-          print(html_data)
-          await http.close_session()
+      async def demo():
+        # http = HttpHelper(token_path='/tmp/cache_token', cookie_jar_path='/tmp/cache_cookie_jar')
+        http = HttpHelper(token_path='', cookie_jar_path='')
+        await http.open_session()
+        password = '<password>'
+        result = await async_login(http=http, handle='<handle>', password=password)
+        assert(result.success)
+        html_data = await async_settings_rank(http=http,rank=RankEnum.NEWBIE,password=password)
+        print(html_data)
+        await http.close_session()
 
-        asyncio.run(demo())
-    """
+      asyncio.run(demo())
+
+  """
   # TODO fix cloudflare 403
   raise NotImplementedError
   logger = extract_common_kwargs(**kw).logger
   tokens = http.get_tokens()
-  _39ce7 = http.get_cookie(CF_HOST, '39ce7')
+  _39ce7 = http.get_cookie(CF_HOST, "39ce7")
   _tta = calc_tta(_39ce7)
   data = {
-      "csrf_token": tokens['csrf'],
+      "csrf_token": tokens["csrf"],
       "action": "change",
       "password": password,
       "rank": str(rank),
