@@ -133,31 +133,31 @@ class SubmissionStatus(str, Enum):
 
 
 def parse_page_verdict(verdict: str) -> SubmissionStatus:
-  if verdict.startswith('Running') or verdict.startswith('Loading presents for flight'):
+  if verdict.startswith('Running') \
+      or verdict.startswith('Loading presents for flight') \
+      or verdict.startswith('Loading presents onto the sleigh'):
     return SubmissionStatus.RUNNING
-  if verdict.startswith('In queue'):
+  if verdict.startswith('In queue') or verdict.startswith('Gifts are on the way'):
     return SubmissionStatus.PENDING
-  if verdict.startswith('Accepted'):
+  if verdict.startswith('Accepted') or verdict.startswith('Pretests passed') \
+      or verdict.startswith('Happy New Year'):
     return SubmissionStatus.AC
-  if verdict.startswith('Pretests passed'):
-    return SubmissionStatus.AC
-  if verdict.startswith('Happy New Year'):
-    return SubmissionStatus.AC
-  if verdict.startswith('Wrong answer'):
+  if verdict.startswith('Wrong answer') or verdict.startswith('Delivered to wrong address'):
     return SubmissionStatus.WA
-  if verdict.startswith('Time limit exceeded'):
+  if verdict.startswith('Time limit exceeded') or verdict.startswith('Stuck in sleigh traffic'):
     return SubmissionStatus.TLE
-  if verdict.startswith('Memory limit exceeded'):
+  if verdict.startswith('Memory limit exceeded') or verdict.startswith('Too many presents') \
+      or verdict.startswith('Delivery list too long'):
     return SubmissionStatus.MLE
-  if verdict.startswith('Runtime error'):
+  if verdict.startswith('Runtime error') or verdict.startswith('Sleigh broke'):
     return SubmissionStatus.RE
-  if verdict.startswith('Compilation error'):
+  if verdict.startswith('Compilation error') or verdict.startswith("Sleigh can't be assembled"):
     return SubmissionStatus.CE
-  if verdict.startswith('Idleness limit exceeded'):
+  if verdict.startswith('Idleness limit exceeded') or verdict.startswith('Fell asleep by the fireplace'):
     return SubmissionStatus.IDLE
-  if verdict.startswith('Hacked'):
+  if verdict.startswith('Hacked') or verdict.startswith('Who mentioned Grinch'):
     return SubmissionStatus.HACKED
-  if verdict.startswith('Skipped'):
+  if verdict.startswith('Skipped') or verdict.startswith('No presents this year'):
     return SubmissionStatus.SKIPPED
   return SubmissionStatus.UNKNOWN
 
@@ -165,6 +165,8 @@ def parse_page_verdict(verdict: str) -> SubmissionStatus:
 def parse_ws_msg(msg: str) -> SubmissionStatus:
   if msg in ('TESTING', 'RUNNING'):
     return SubmissionStatus.RUNNING
+  if msg == 'SUBMITTED':
+    return SubmissionStatus.PENDING
   if msg == 'OK':
     return SubmissionStatus.AC
   if msg in ('WRONG_ANSWER', 'PRESENTATION_ERROR'):
