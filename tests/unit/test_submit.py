@@ -144,6 +144,7 @@ def test_page_status():
   assert parse_page_verdict('Compilation error') == SubmissionStatus.CE
   assert parse_page_verdict('In queue') == SubmissionStatus.PENDING
   assert parse_page_verdict('Running on test 5') == SubmissionStatus.RUNNING
+  assert parse_page_verdict('Loading presents for flight 1... TS1') == SubmissionStatus.RUNNING
   assert parse_page_verdict('Some brand new verdict') == SubmissionStatus.UNKNOWN
   assert parse_page_verdict('') == SubmissionStatus.UNKNOWN
 

@@ -133,7 +133,7 @@ class SubmissionStatus(str, Enum):
 
 
 def parse_page_verdict(verdict: str) -> SubmissionStatus:
-  if verdict.startswith('Running'):
+  if verdict.startswith('Running') or verdict.startswith('Loading presents for flight'):
     return SubmissionStatus.RUNNING
   if verdict.startswith('In queue'):
     return SubmissionStatus.PENDING

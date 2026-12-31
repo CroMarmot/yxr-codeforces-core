@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.3.3 - 2026.12
+
+- Map Codeforces testing verdict `Loading presents for flight ...` to `SubmissionStatus.RUNNING`
+
 ## 0.0.3.2 - 2026.12
 
 - Add `SubmissionStatus` enum field (`status`) to submission page and websocket results while keeping raw `verdict` / `msg` fields
