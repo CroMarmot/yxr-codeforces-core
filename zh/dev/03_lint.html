@@ -173,7 +173,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -209,6 +209,7 @@
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">代码检查</a></li>
 <li class="toctree-l2"><a class="reference internal" href="04_autotest.html">自动化测试</a></li>
 <li class="toctree-l2"><a class="reference internal" href="05_publish.html">发布</a></li>
+<li class="toctree-l2"><a class="reference internal" href="06_todo.html">TODO</a></li>
 </ul>
 </li>
 </ul>
@@ -244,7 +245,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -256,6 +257,16 @@
 ruff<span class="w"> </span>check<span class="w"> </span>--fix<span class="w"> </span>codeforces_core<span class="w"> </span>tests
 </pre></div>
 </div>
+<section id="id2">
+<h2>文档字符串策略<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<p>本项目是小型的黑盒式 API 库，函数/方法签名与返回的 Pydantic 类型已能表达大部分行为，因此：</p>
+<ul class="simple">
+<li><p>全局忽略 <code class="docutils literal notranslate"><span class="pre">D100</span></code>~<code class="docutils literal notranslate"><span class="pre">D107</span></code>（不强制逐符号 docstring），也无需为测试、内部辅助函数补文档</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">D205</span></code> 保持启用，只约束已有 docstring 的格式（摘要行与正文之间空一行）</p></li>
+<li><p>仅在存在非显然约定时补充说明：边界条件、副作用、异常语义、页面解析怪癖等，不复述参数与返回类型</p></li>
+<li><p>用户使用说明以 <code class="docutils literal notranslate"><span class="pre">docs/user/</span></code> 的 RST 示例和 API 文档为主</p></li>
+</ul>
+</section>
 </section>
 
         </article>
@@ -301,8 +312,27 @@ ruff<span class="w"> </span>check<span class="w"> </span>--fix<span class="w"> <
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">代码检查</a><ul>
+<li><a class="reference internal" href="#id2">文档字符串策略</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

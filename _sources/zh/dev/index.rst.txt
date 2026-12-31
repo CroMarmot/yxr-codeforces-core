@@ -13,11 +13,12 @@
     03_lint
     04_autotest
     05_publish
+    06_todo
 
 使用的库
 --------
 
-- requests_ 用于模拟请求
+- aiohttp_ 用于异步 HTTP 请求
 
 - BeautifulSoup4_ 和 ``lxml`` 用于解析 HTML
 
@@ -30,6 +31,6 @@
 
 .. _BeautifulSoup4: https://beautiful-soup-4.readthedocs.io/
 
-.. _ruff: https://docs.astral.sh/ruff/
+.. _aiohttp: https://docs.aiohttp.org/
 
-.. _requests: https://requests.readthedocs.io/en/latest/
+.. _ruff: https://docs.astral.sh/ruff/

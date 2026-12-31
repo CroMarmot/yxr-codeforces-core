@@ -259,14 +259,14 @@
         <article role="main" id="furo-main-content">
           <section id="todo">
 <h1>TODO<a class="headerlink" href="#todo" title="Link to this heading">¶</a></h1>
-<section id="ruff-try002">
-<h2>异常体系整理（ruff TRY002）<a class="headerlink" href="#ruff-try002" title="Link to this heading">¶</a></h2>
-<p>当前代码多处直接 <code class="docutils literal notranslate"><span class="pre">raise</span> <span class="pre">Exception(...)</span></code>，涉及 <code class="docutils literal notranslate"><span class="pre">codeforces_core/httphelper.py</span></code>、<code class="docutils literal notranslate"><span class="pre">codeforces_core/url.py</span></code> 及 e2e 测试，ruff 规则 TRY002 暂时全局忽略。</p>
-<p>后续计划：</p>
+<section id="exception-hierarchy-ruff-try002">
+<h2>Exception hierarchy (ruff TRY002)<a class="headerlink" href="#exception-hierarchy-ruff-try002" title="Link to this heading">¶</a></h2>
+<p>The code currently raises <code class="docutils literal notranslate"><span class="pre">Exception(...)</span></code> directly in several places (<code class="docutils literal notranslate"><span class="pre">codeforces_core/httphelper.py</span></code>, <code class="docutils literal notranslate"><span class="pre">codeforces_core/url.py</span></code>, and e2e tests), so ruff rule TRY002 is temporarily ignored globally.</p>
+<p>Follow-up plan:</p>
 <ul class="simple">
-<li><p>新增 <code class="docutils literal notranslate"><span class="pre">codeforces_core/errors.py</span></code>，定义 <code class="docutils literal notranslate"><span class="pre">CodeforcesError(Exception)</span></code> 基类</p></li>
-<li><p>按语义细分异常类型（如会话未初始化、非法参数、页面解析失败等）</p></li>
-<li><p>替换现有 <code class="docutils literal notranslate"><span class="pre">raise</span> <span class="pre">Exception(...)</span></code>，同步更新调用方与测试，恢复 TRY002 检查</p></li>
+<li><p>Add <code class="docutils literal notranslate"><span class="pre">codeforces_core/errors.py</span></code> with a <code class="docutils literal notranslate"><span class="pre">CodeforcesError(Exception)</span></code> base class</p></li>
+<li><p>Split exceptions by semantics (session not initialized, invalid arguments, page parsing failure, etc.)</p></li>
+<li><p>Replace existing <code class="docutils literal notranslate"><span class="pre">raise</span> <span class="pre">Exception(...)</span></code> calls, update callers and tests, then re-enable the TRY002 check</p></li>
 </ul>
 </section>
 </section>
@@ -327,7 +327,7 @@
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">TODO</a><ul>
-<li><a class="reference internal" href="#ruff-try002">异常体系整理（ruff TRY002）</a></li>
+<li><a class="reference internal" href="#exception-hierarchy-ruff-try002">Exception hierarchy (ruff TRY002)</a></li>
 </ul>
 </li>
 </ul>

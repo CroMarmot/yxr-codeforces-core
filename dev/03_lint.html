@@ -264,14 +264,14 @@
 ruff<span class="w"> </span>check<span class="w"> </span>--fix<span class="w"> </span>codeforces_core<span class="w"> </span>tests
 </pre></div>
 </div>
-<section id="id1">
-<h2>文档字符串策略<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
-<p>本项目是小型的黑盒式 API 库，函数/方法签名与返回的 Pydantic 类型已能表达大部分行为，因此：</p>
+<section id="docstring-policy">
+<h2>Docstring policy<a class="headerlink" href="#docstring-policy" title="Link to this heading">¶</a></h2>
+<p>This project is a small black-box API library: function/method signatures and returned Pydantic types already convey most behavior, so:</p>
 <ul class="simple">
-<li><p>全局忽略 <code class="docutils literal notranslate"><span class="pre">D100</span></code>~<code class="docutils literal notranslate"><span class="pre">D107</span></code>（不强制逐符号 docstring），也无需为测试、内部辅助函数补文档</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">D205</span></code> 保持启用，只约束已有 docstring 的格式（摘要行与正文之间空一行）</p></li>
-<li><p>仅在存在非显然约定时补充说明：边界条件、副作用、异常语义、页面解析怪癖等，不复述参数与返回类型</p></li>
-<li><p>用户使用说明以 <code class="docutils literal notranslate"><span class="pre">docs/user/</span></code> 的 RST 示例和 API 文档为主</p></li>
+<li><p>Globally ignore <code class="docutils literal notranslate"><span class="pre">D100</span></code>~<code class="docutils literal notranslate"><span class="pre">D107</span></code> (do not require a docstring for every symbol); tests and internal helpers do not need docstrings either</p></li>
+<li><p>Keep <code class="docutils literal notranslate"><span class="pre">D205</span></code> enabled to require a blank line between an existing docstring’s summary and body</p></li>
+<li><p>Add docs only for non-obvious conventions: edge cases, side effects, exception semantics, HTML parsing quirks, etc.; do not restate parameters or return types</p></li>
+<li><p>User-facing usage docs live in the <code class="docutils literal notranslate"><span class="pre">docs/user/</span></code> RST examples and API reference</p></li>
 </ul>
 </section>
 </section>
@@ -332,7 +332,7 @@ ruff<span class="w"> </span>check<span class="w"> </span>--fix<span class="w"> <
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Lint</a><ul>
-<li><a class="reference internal" href="#id1">文档字符串策略</a></li>
+<li><a class="reference internal" href="#docstring-policy">Docstring policy</a></li>
 </ul>
 </li>
 </ul>

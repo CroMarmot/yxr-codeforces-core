@@ -209,6 +209,7 @@
 <li class="toctree-l2"><a class="reference internal" href="03_lint.html">代码检查</a></li>
 <li class="toctree-l2"><a class="reference internal" href="04_autotest.html">自动化测试</a></li>
 <li class="toctree-l2"><a class="reference internal" href="05_publish.html">发布</a></li>
+<li class="toctree-l2"><a class="reference internal" href="06_todo.html">TODO</a></li>
 </ul>
 </li>
 </ul>
@@ -271,7 +272,10 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="02_debug.html">调试</a></li>
-<li class="toctree-l1"><a class="reference internal" href="03_lint.html">代码检查</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03_lint.html">代码检查</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="03_lint.html#id2">文档字符串策略</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="04_autotest.html">自动化测试</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="04_autotest.html#id2">覆盖率测试</a></li>
 <li class="toctree-l2"><a class="reference internal" href="04_autotest.html#id3">静态类型检查</a></li>
@@ -279,13 +283,17 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="05_publish.html">发布</a></li>
+<li class="toctree-l1"><a class="reference internal" href="06_todo.html">TODO</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="06_todo.html#ruff-try002">异常体系整理（ruff TRY002）</a></li>
+</ul>
+</li>
 </ul>
 </div>
 </section>
 <section id="id3">
 <h2>使用的库<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><a class="reference external" href="https://requests.readthedocs.io/en/latest/">requests</a> 用于模拟请求</p></li>
+<li><p><a class="reference external" href="https://docs.aiohttp.org/">aiohttp</a> 用于异步 HTTP 请求</p></li>
 <li><p><a class="reference external" href="https://beautiful-soup-4.readthedocs.io/">BeautifulSoup4</a> 和 <code class="docutils literal notranslate"><span class="pre">lxml</span></code> 用于解析 HTML</p></li>
 <li><p><a class="reference external" href="https://docs.astral.sh/ruff/">ruff</a> 用于代码检查与格式化</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pydantic</span></code> 用于模型定义与数据转换</p></li>
