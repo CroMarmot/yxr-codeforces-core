@@ -2,15 +2,13 @@ import json
 import re
 from typing import List
 import bs4
-from lxml import html
-from lxml.etree import ElementBase
 from datetime import datetime, timedelta
 from bs4 import BeautifulSoup
 from pydantic import BaseModel
 
 from .interfaces.AioHttpHelper import AioHttpHelperInterface
 from .kwargs import extract_common_kwargs
-from .util import soup_find_bs4Tag, soup_findall, typedxpath
+from .util import soup_findall
 
 
 class CodeforcesUser(BaseModel):

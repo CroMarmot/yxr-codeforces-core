@@ -70,7 +70,8 @@ def extract_channel(html_data: str,
       l = typedxpath(el, s)
       return l[0].get('content') if len(l) > 0 else ''
     except Exception as e:
-      if logger: logger.exception(e)
+      if logger:
+        logger.exception(e)
       return ''
 
   uc = xpath_content(doc, './/meta[@name="uc"]')
@@ -82,7 +83,8 @@ def extract_channel(html_data: str,
     assert len(csrf_token) == 32, "Invalid CSRF token"
   except Exception as e:
     # 部分页面（如异常页/检查页）没有 csrf-token，属于正常情况，不输出异常栈
-    if logger: logger.debug(f'extract_channel: csrf-token not found: {e}')
+    if logger:
+      logger.debug(f'extract_channel: csrf-token not found: {e}')
     csrf_token = ''
   ftaa = ''.join([choice('abcdefghijklmnopqrstuvwxyz0123456789') for x in range(18)])
   # bfaa : Fingerprint2.x64hash128

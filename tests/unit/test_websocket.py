@@ -1,8 +1,7 @@
-import asyncio
 from typing import Any, Tuple
 import pytest
 
-from ..helper.MockAioHttpHelper import BEFORE_ASYNC_POST, MockAioHttpHelper
+from ..helper.MockAioHttpHelper import MockAioHttpHelper
 
 
 @pytest.mark.asyncio

@@ -1,9 +1,8 @@
 import logging
-from typing import Any, AsyncIterator, Callable, Dict, List, Optional, Tuple, Union, cast
+from typing import Any, AsyncIterator, Callable, Dict, List, Optional, Tuple, cast
 from lxml import html
 from lxml.etree import _Element
 from os import path
-import asyncio
 import aiohttp
 import pyaes
 from yarl import URL
@@ -110,11 +109,13 @@ class HttpHelper(AioHttpHelperInterface):
   async def async_get(self, url, headers=None, csrf=False):
     if self.session is None:
       raise Exception('Please open_session() before async_get()')
-    if headers == None: headers = default_headers
+    if headers == None:
+      headers = default_headers
     if csrf and 'csrf' in self.tokens:
       headers = add_header({'X-Csrf-Token': self.tokens['csrf']}, headers=headers)
     # TODO remove the feature
-    if url.startswith('/'): url = self.host + url
+    if url.startswith('/'):
+      url = self.host + url
     try:
       async with self.session.get(url, headers=headers) as response:
         assert response.status == 200
@@ -135,12 +136,14 @@ class HttpHelper(AioHttpHelperInterface):
   async def async_post(self, url, data, headers=default_headers, csrf=False, **kwargs: Any):
     if self.session is None:
       raise Exception('Please open_session() before async_get()')
-    if headers is None: headers = default_headers
+    if headers is None:
+      headers = default_headers
     if csrf and 'csrf' in self.tokens:
       headers = add_header({'X-Csrf-Token': self.tokens['csrf']}, headers=headers)
 
     # TODO remove the feature
-    if url.startswith('/'): url = self.host + url
+    if url.startswith('/'):
+      url = self.host + url
     try:
       async with self.session.post(url, headers=headers, data=data, **kwargs) as response:
         if response.status != 200:

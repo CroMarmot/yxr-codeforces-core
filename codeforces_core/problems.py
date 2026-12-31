@@ -1,4 +1,3 @@
-import logging
 from typing import Any, List, cast
 from lxml import html
 from pydantic import BaseModel
@@ -26,7 +25,8 @@ def extract_testcases(tags):
           lines.append(l)
           prev = d.get('class')
           l = d.text + '\n'
-      if l: lines.append(l.strip() + '\n')
+      if l:
+        lines.append(l.strip() + '\n')
       ret.append("\n".join(lines))
   return ret
 

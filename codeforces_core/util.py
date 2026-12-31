@@ -2,7 +2,6 @@ from typing import List, cast
 import bs4
 from lxml import html
 from lxml.etree import ElementBase
-from lxml.html import HtmlElement
 
 
 def pop_element(t):
