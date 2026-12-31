@@ -8,7 +8,7 @@ import aiohttp
 
 from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
 
-from ..constant import test_dir
+from tests.constant import test_dir
 
 # The key is regex str instead of str
 GET_MOCK_LIST: dict[str, str] = {

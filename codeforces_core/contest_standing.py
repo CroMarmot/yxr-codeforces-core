@@ -97,7 +97,7 @@ async def async_friends_standing(http: AioHttpHelperInterface, contest_id: str, 
 
   :param contest_id: contest id in url
 
-  :returns: parsed structured result 
+  :returns: parsed structured result
 
   Examples:
 
@@ -140,7 +140,7 @@ async def async_common_standing(http: AioHttpHelperInterface,
   :param contest_id: contest id in url
   :param page: pagination 1-index
 
-  :returns: parsed structured result 
+  :returns: parsed structured result
 
   Examples:
 

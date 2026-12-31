@@ -4,8 +4,8 @@ import pytest
 
 from codeforces_core.contest_list import CodeforcesUser, async_contest_list, parse_contest_list_page
 
-from ..constant import mock_file, test_dir
-from ..helper.MockAioHttpHelper import MockAioHttpHelper
+from tests.constant import mock_file, test_dir
+from tests.helper.MockAioHttpHelper import MockAioHttpHelper
 
 pytest_plugins = ("pytest_asyncio", )
 

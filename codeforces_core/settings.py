@@ -34,7 +34,7 @@ async def async_settings_rank(http: AioHttpHelperInterface,
   """
   Every new year, you can change your rank with magic
 
-  :param rank: RankEnum 
+  :param rank: RankEnum
   :param password: Codeforces password
 
   :returns: if it is successful post
@@ -44,7 +44,7 @@ async def async_settings_rank(http: AioHttpHelperInterface,
   .. code-block::
 
       import asyncio
-      from codeforces_core.account import async_login 
+      from codeforces_core.account import async_login
       from codeforces_core.settings import RankEnum, async_settings_rank
       from codeforces_core.httphelper import HttpHelper
 

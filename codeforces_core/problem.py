@@ -48,10 +48,10 @@ async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: st
   """
   This method will use ``http`` to request ``/contest/<contest_id>/problems``, and parse to struct result
 
-  :param http: AioHttpHelperInterface 
+  :param http: AioHttpHelperInterface
   :param contest_id: contest id in url
 
-  :returns: parsed structured result 
+  :returns: parsed structured result
 
   Examples:
 

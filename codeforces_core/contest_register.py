@@ -29,7 +29,7 @@ async def async_register(http: AioHttpHelperInterface, contest_id: str, **kw: ob
 
   :param contest_id: Codeforces contest_id in url
 
-  :returns: the result 
+  :returns: the result
 
   Examples:
 

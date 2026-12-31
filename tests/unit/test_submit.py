@@ -12,7 +12,7 @@ from codeforces_core.submit import (
   transform_submission,
 )
 
-from ..helper.MockAioHttpHelper import BEFORE_ASYNC_POST, BEFORE_OPEN_SESSION, MockAioHttpHelper
+from tests.helper.MockAioHttpHelper import BEFORE_ASYNC_POST, BEFORE_OPEN_SESSION, MockAioHttpHelper
 
 # 原版
 # open_session

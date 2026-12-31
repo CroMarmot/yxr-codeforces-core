@@ -4,7 +4,7 @@ import pytest
 
 from codeforces_core.websocket import create_contest_ws_task_yield
 
-from ..helper.MockAioHttpHelper import BEFORE_OPEN_SESSION, MockAioHttpHelper
+from tests.helper.MockAioHttpHelper import BEFORE_OPEN_SESSION, MockAioHttpHelper
 
 
 @pytest.mark.asyncio

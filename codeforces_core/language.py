@@ -15,7 +15,7 @@ async def async_language(http: AioHttpHelperInterface, **kw: object) -> list[Lan
   """
   This method will use ``http`` to request ``/problemset/submit``, and parse language options
 
-  :returns: parsed structured result 
+  :returns: parsed structured result
 
   Examples:
 

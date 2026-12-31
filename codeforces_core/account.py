@@ -45,7 +45,7 @@ async def async_fetch_logged_in(http: AioHttpHelperInterface,
                                 login_url: str = default_login_url,
                                 **kw: object) -> tuple[bool, str]:
   """
-  Auto update token 
+  Auto update token
   return bool(is_logged_in), html_data
   """
   logger = extract_common_kwargs(**kw).logger

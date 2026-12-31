@@ -115,10 +115,10 @@ async def async_contest_meta(http: AioHttpHelperInterface, contest_id: str, **kw
   """
   This method will use ``http`` to request ``/contest/<contest_id>``, and parse to struct result
 
-  :param http: AioHttpHelperInterface 
+  :param http: AioHttpHelperInterface
   :param contest_id: contest id in url
 
-  :returns: parsed structured result 
+  :returns: parsed structured result
 
   Examples:
 

@@ -104,10 +104,10 @@ def parse_contest_list(el: bs4.Tag, upcoming: bool, **kw: object) -> list[Contes
         msg: str = re.sub("\\s+", " ", td[5].getText().strip())
         if msg.startswith("Registration completed"):  # 完成注册
           registered = True
-        elif msg.startswith("Before registration") or msg.startswith("Register"):  # Before registration 3 days 还未开放注册 注册人数
+        elif msg.startswith(("Before registration", "Register")):  # Before registration 3 days 还未开放注册 注册人数
           registered = False
 
-        if msg.startswith("Registration completed") or msg.startswith("Register"):  # 开放注册
+        if msg.startswith(("Registration completed", "Register")):  # 开放注册
           renshu = soup_findall(td[5], "a", class_="contestParticipantCountLinkMargin")
           if len(renshu) == 1:
             participants = renshu[0].get_text().strip().lstrip("x")

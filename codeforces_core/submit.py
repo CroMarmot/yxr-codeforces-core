@@ -141,31 +141,27 @@ class SubmissionStatus(str, Enum):
 
 
 def parse_page_verdict(verdict: str) -> SubmissionStatus:
-  if verdict.startswith("Running") \
-      or verdict.startswith("Loading presents for flight") \
-      or verdict.startswith("Loading presents onto the sleigh"):
+  if verdict.startswith(("Running", "Loading presents for flight", "Loading presents onto the sleigh")):
     return SubmissionStatus.RUNNING
-  if verdict.startswith("In queue") or verdict.startswith("Gifts are on the way"):
+  if verdict.startswith(("In queue", "Gifts are on the way")):
     return SubmissionStatus.PENDING
-  if verdict.startswith("Accepted") or verdict.startswith("Pretests passed") \
-      or verdict.startswith("Happy New Year"):
+  if verdict.startswith(("Accepted", "Pretests passed", "Happy New Year")):
     return SubmissionStatus.AC
-  if verdict.startswith("Wrong answer") or verdict.startswith("Delivered to wrong address"):
+  if verdict.startswith(("Wrong answer", "Delivered to wrong address")):
     return SubmissionStatus.WA
-  if verdict.startswith("Time limit exceeded") or verdict.startswith("Stuck in sleigh traffic"):
+  if verdict.startswith(("Time limit exceeded", "Stuck in sleigh traffic")):
     return SubmissionStatus.TLE
-  if verdict.startswith("Memory limit exceeded") or verdict.startswith("Too many presents") \
-      or verdict.startswith("Delivery list too long"):
+  if verdict.startswith(("Memory limit exceeded", "Too many presents", "Delivery list too long")):
     return SubmissionStatus.MLE
-  if verdict.startswith("Runtime error") or verdict.startswith("Sleigh broke"):
+  if verdict.startswith(("Runtime error", "Sleigh broke")):
     return SubmissionStatus.RE
-  if verdict.startswith("Compilation error") or verdict.startswith("Sleigh can't be assembled"):
+  if verdict.startswith(("Compilation error", "Sleigh can't be assembled")):
     return SubmissionStatus.CE
-  if verdict.startswith("Idleness limit exceeded") or verdict.startswith("Fell asleep by the fireplace"):
+  if verdict.startswith(("Idleness limit exceeded", "Fell asleep by the fireplace")):
     return SubmissionStatus.IDLE
-  if verdict.startswith("Hacked") or verdict.startswith("Who mentioned Grinch"):
+  if verdict.startswith(("Hacked", "Who mentioned Grinch")):
     return SubmissionStatus.HACKED
-  if verdict.startswith("Skipped") or verdict.startswith("No presents this year"):
+  if verdict.startswith(("Skipped", "No presents this year")):
     return SubmissionStatus.SKIPPED
   return SubmissionStatus.UNKNOWN
 
