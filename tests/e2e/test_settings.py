@@ -15,7 +15,7 @@ pytest_plugins = ("pytest_asyncio", )
 
 
 @pytest.mark.asyncio
-async def test_e2e_settings_rank():
+async def test_e2e_settings_rank() -> None:
   from codeforces_core.account import async_login, is_user_logged_in
   if not os.path.exists(E2E_CONFIG_FILE):
     raise Exception("e2e config file [e2e_test_config.py] not found")

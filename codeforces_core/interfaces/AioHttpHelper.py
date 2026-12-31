@@ -12,11 +12,16 @@ class AioHttpHelperInterface(Protocol):
     raise NotImplementedError
 
   @abstractmethod
-  async def async_get(self, url: str, **kwargs) -> str:
+  async def async_get(self, url: str, headers: dict[str, str] | None = None, csrf: bool = False) -> str:
     raise NotImplementedError
 
   @abstractmethod
-  async def async_post(self, url: str, data: Any, **kwargs) -> str:
+  async def async_post(self,
+                       url: str,
+                       data: Any,
+                       headers: dict[str, str] | None = None,
+                       csrf: bool = False,
+                       **kwargs: Any) -> str:
     raise NotImplementedError
 
   @abstractmethod

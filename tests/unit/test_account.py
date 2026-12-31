@@ -3,7 +3,7 @@ import pytest
 from ..helper.MockAioHttpHelper import MockAioHttpHelper
 
 
-def test_is_user_logged_in():
+def test_is_user_logged_in() -> None:
   from codeforces_core.account import is_user_logged_in
   mahh = MockAioHttpHelper()
 
@@ -13,7 +13,7 @@ def test_is_user_logged_in():
   assert (is_user_logged_in(html) == False)
 
 
-def test_extract_channel():
+def test_extract_channel() -> None:
   from codeforces_core.account import extract_channel
   html = MockAioHttpHelper().get("logged-codeforces.com")
   uc, usmc, cc, pc, csrf_token, ftaa, bfaa = extract_channel(html)
@@ -27,7 +27,7 @@ def test_extract_channel():
 
 
 @pytest.mark.asyncio
-async def test_async_login():
+async def test_async_login() -> None:
   from codeforces_core.account import async_login
 
   from ..helper.MockAioHttpHelper import BEFORE_ASYNC_GET, BEFORE_ASYNC_POST, BEFORE_UPDATE_TOKENS

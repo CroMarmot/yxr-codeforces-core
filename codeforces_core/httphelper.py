@@ -35,7 +35,7 @@ def add_header(newhdr, headers: dict[str, str]) -> dict[str, str]:
   return headers
 
 
-async def on_request_end(session, trace_request_ctx, params):
+async def on_request_end(session, trace_request_ctx, params) -> None:
   # https://stackoverflow.com/questions/54185775/dumping-the-request-headers-with-aiohttp
   # print("Ending %s request for %s. I sent: %s" % (params.method, params.url, params.headers))
   # print('Sent headers: %s' % params.response.request_info.headers)
@@ -108,7 +108,7 @@ class HttpHelper(AioHttpHelperInterface):
       with open(self.token_path, "w") as f:
         json.dump(self.tokens, f)
 
-  async def async_get(self, url, headers=None, csrf=False):
+  async def async_get(self, url, headers=None, csrf=False) -> str:
     if self.session is None:
       raise Exception("Please open_session() before async_get()")
     if headers is None:
@@ -120,7 +120,8 @@ class HttpHelper(AioHttpHelperInterface):
       url = self.host + url
     try:
       async with self.session.get(url, headers=headers) as response:
-        assert response.status == 200
+        if response.status != 200:
+          raise RuntimeError(f"unexpected HTTP status: {response.status}")
         text = await response.text()
         self.check_rcpc(text)
         if self.cookie_jar_path:
@@ -128,14 +129,16 @@ class HttpHelper(AioHttpHelperInterface):
         return text
     except RCPCRedirectionError:
       async with self.session.get(url, headers=headers) as response:
-        assert response.status == 200
+        if response.status != 200:
+          raise RuntimeError(f"unexpected HTTP status: {response.status}")
         if self.cookie_jar_path:
           self.cookie_jar.save(file_path=self.cookie_jar_path)
         return await response.text()
     except Exception as e:
       self.logger.error(e)
+      return None
 
-  async def async_post(self, url, data, headers=default_headers, csrf=False, **kwargs: Any):
+  async def async_post(self, url, data, headers=default_headers, csrf=False, **kwargs: Any) -> str:
     if self.session is None:
       raise Exception("Please open_session() before async_get()")
     if headers is None:
@@ -150,19 +153,21 @@ class HttpHelper(AioHttpHelperInterface):
       async with self.session.post(url, headers=headers, data=data, **kwargs) as response:
         if response.status != 200:
           self.logger.error("resp:" + str(response))
-        assert response.status == 200
+          raise RuntimeError(f"unexpected HTTP status: {response.status}")
         self.check_rcpc(await response.text())
         if self.cookie_jar_path:
           self.cookie_jar.save(file_path=self.cookie_jar_path)
         return await response.text()
     except RCPCRedirectionError:
       async with self.session.post(url, headers=headers, data=data) as response:
-        assert response.status == 200
+        if response.status != 200:
+          raise RuntimeError(f"unexpected HTTP status: {response.status}")
         if self.cookie_jar_path:
           self.cookie_jar.save(file_path=self.cookie_jar_path)
         return await response.text()
     except Exception as e:
       self.logger.error(e)
+      return None
 
   def get_tokens(self) -> dict[str, str]:
     return self.tokens
@@ -180,13 +185,14 @@ class HttpHelper(AioHttpHelperInterface):
         return None
     return None
 
-  def check_rcpc(self, html_data: str):
+  def check_rcpc(self, html_data: str) -> None:
     doc = html.fromstring(html_data)
     aesmin = cast("list[_Element]", doc.xpath(".//script[@type='text/javascript' and @src='/aes.min.js']"))
     if len(aesmin) > 0:
       print("[+] RCPC redirection detected")
       js = cast("list[_Element]", doc.xpath(".//script[not(@type)]"))
-      assert len(js) > 0
+      if len(js) == 0:
+        raise ValueError("RCPC script not found")
       keys = re.findall(r"[abc]=toNumbers\([^\)]*", js[0].text)
       for k in keys:
         if k[0] == "a":
@@ -195,7 +201,8 @@ class HttpHelper(AioHttpHelperInterface):
           iv = bytes.fromhex(k.split('"')[1])
         elif k[0] == "c":
           ciphertext = bytes.fromhex(k.split('"')[1])
-      assert len(key) == 16 and len(iv) == 16 and len(ciphertext) == 16, "AES decryption error"
+      if len(key) != 16 or len(iv) != 16 or len(ciphertext) != 16:
+        raise ValueError("AES decryption error")
       c = pyaes.AESModeOfOperationCBC(key, iv=iv)
       plaintext = c.decrypt(ciphertext)
       rcpc = plaintext.hex()

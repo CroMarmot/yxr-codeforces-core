@@ -29,7 +29,7 @@ from ..helper.MockAioHttpHelper import BEFORE_ASYNC_POST, MockAioHttpHelper
 #   - async_get result
 # close_session
 @pytest.mark.asyncio
-async def test_submit():
+async def test_submit() -> None:
   from codeforces_core.submit import async_submit
 
   from ..helper.MockAioHttpHelper import BEFORE_OPEN_SESSION
@@ -61,7 +61,7 @@ async def test_submit():
   assert get_tokens_called
 
 
-def test_transform_submission():
+def test_transform_submission() -> None:
   from codeforces_core.submit import SubmissionStatus, transform_submission
 
   # ---------------- from contest ws Start ----------------
@@ -128,7 +128,7 @@ def test_transform_submission():
   # ---------------- from common ws End ----------------
 
 
-def test_page_status():
+def test_page_status() -> None:
   from codeforces_core.submit import SubmissionStatus, parse_page_verdict, parse_submit_status, parse_ws_msg
 
   with open("tests/unit/mock/contest_1777_submission.html") as f:

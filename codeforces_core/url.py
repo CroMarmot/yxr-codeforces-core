@@ -27,5 +27,6 @@ def problem_url_parse(problem_url: str) -> tuple[str, str]:
   ['1740', 'G']
   """
   result = re.match("^.*contest/(.*)/problem/(.*)$", problem_url)
-  assert result is not None
+  if result is None:
+    raise ValueError(f"Invalid problem url: {problem_url}")
   return str(result.group(1)), str(result.group(2))

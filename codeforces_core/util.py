@@ -5,24 +5,26 @@ from lxml import html
 from lxml.etree import ElementBase
 
 
-def pop_element(t):
+def pop_element(t) -> str | None:
   text = t.text
   t.getparent().remove(t)
   return text
 
 
-def show_message(resp):
+def show_message(resp) -> str | None:
   doc = html.fromstring(resp)
   for lines in doc.xpath('.//script[@type="text/javascript" and not(@src)]'):
     for l in lines.text.splitlines():
       if l.find('Codeforces.showMessage("') != -1:
         return l.split('"')[1]
+  return None
 
 
 # for mypy type check
 def soup_find_bs4Tag(soup: bs4.Tag, *args, **kwargs) -> bs4.Tag:
   result = soup.find(*args, **kwargs)
-  assert isinstance(result, bs4.Tag)  # or cast
+  if not isinstance(result, bs4.Tag):
+    raise ValueError(f"tag not found: args={args}, kwargs={kwargs}")
   return result
 
 
@@ -35,7 +37,7 @@ def typedxpath(el: ElementBase, s: str) -> list[ElementBase]:
   return cast("list[ElementBase]", el.xpath(s))
 
 
-def calc_tta(_39ce7):
+def calc_tta(_39ce7) -> str:
   n = len(_39ce7)
   c = 0
   _tta = 0

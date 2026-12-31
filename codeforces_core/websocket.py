@@ -86,7 +86,8 @@ async def create_contest_ws_task_yield(http: AioHttpHelperInterface, contest_id:
   epoch = int(time() * 1000)  # s -> ms
   html_data = await http.async_get(f"/contest/{contest_id}/my")
   cc, pc = extract_channel(html_data, logger)[2:4]
-  assert cc and pc
+  if not (cc and pc):
+    raise ValueError("failed to extract channel for websocket")
   ws_url = f"wss://pubsub.codeforces.com/ws/s_{pc}/s_{cc}?_={epoch}&tag=&time=&eventid="
   logger.debug(f"pc = {pc}")  # 似乎只会包含自己的
   logger.debug(f"cc = {cc}")  # 似乎和场次有关, 可能包含别人的?

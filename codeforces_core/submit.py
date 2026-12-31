@@ -115,7 +115,8 @@ async def async_submit(http: AioHttpHelperInterface, contest_id: str, level: str
     logger.error("parse_submit_status error")
     return "", ""
 
-  assert status.url.split("/")[-1] == level.upper()
+  if status.url.split("/")[-1] != level.upper():
+    raise ValueError(f"submission status url mismatch: {status.url}")
   return status.id, resp
 
 

@@ -7,7 +7,7 @@ pytest_plugins = ("pytest_asyncio", )
 
 
 @pytest.mark.asyncio
-async def test_async_contest_meta():
+async def test_async_contest_meta() -> None:
   mahh = MockAioHttpHelper()
 
   result = await async_contest_meta(mahh, contest_id="1779")

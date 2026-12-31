@@ -8,7 +8,7 @@ from .kwargs import extract_common_kwargs
 from .util import pop_element
 
 
-def extract_testcases(tags):
+def extract_testcases(tags) -> list[str]:
   ret = []
   for i in tags:
     pop_element(i.xpath('.//div[@class="title"]')[0])

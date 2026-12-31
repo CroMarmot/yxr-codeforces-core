@@ -80,7 +80,8 @@ def extract_channel(html_data: str,
   pc = xpath_content(doc, './/meta[@name="pc"]')
   try:
     csrf_token = typedxpath(doc, './/span[@class="csrf-token"]')[0].get("data-csrf")
-    assert len(csrf_token) == 32, "Invalid CSRF token"
+    if len(csrf_token) != 32:
+      raise ValueError("Invalid CSRF token")
   except Exception as e:
     # 部分页面（如异常页/检查页）没有 csrf-token，属于正常情况，不输出异常栈
     if logger:

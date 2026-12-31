@@ -61,7 +61,8 @@ def parse_problems(resp: str, **kw) -> list[ProblemMeta]:
   soup = BeautifulSoup(resp, "lxml")
   currentContestList = soup.find("div", class_="datatable")
 
-  assert isinstance(currentContestList, bs4.Tag)
+  if not isinstance(currentContestList, bs4.Tag):
+    raise ValueError("contest meta datatable not found")
   trs: list[BeautifulSoup] = currentContestList.find_all("tr")
   ret = []
   for i in range(1, len(trs)):
@@ -146,7 +147,8 @@ async def async_contest_meta(http: AioHttpHelperInterface, contest_id: str, **kw
   resp = await http.async_get(url)
   soup = BeautifulSoup(resp, "lxml")
   ogtitle = soup_find_bs4Tag(soup, "meta", property="og:title")["content"]
-  assert isinstance(ogtitle, str)
+  if not isinstance(ogtitle, str):
+    raise ValueError("og:title not found")
   title = ogtitle[len("Dashboard -"):-len("- Codeforces")].strip()
   problems = parse_problems(resp, **kw)
   for problem in problems:

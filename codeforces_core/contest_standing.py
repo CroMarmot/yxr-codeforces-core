@@ -34,7 +34,8 @@ class Standing(BaseModel):
 def parseStandingHtml(html) -> Standing:
   soup = BeautifulSoup(html, "lxml")
   currentContestList = soup.find("div", class_="datatable")
-  assert isinstance(currentContestList, bs4.Tag)
+  if not isinstance(currentContestList, bs4.Tag):
+    raise ValueError("standing datatable not found")
   rows: list[StandingRow] = []
   trs: list[BeautifulSoup] = currentContestList.find_all("tr")
   ths: list[BeautifulSoup] = trs[0].find_all("th")

@@ -79,15 +79,18 @@ async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: st
 
   # TODO implememt soup_find function to assert type for mypy
   match_groups = soup.find("div", attrs={"class": "title"})
-  assert isinstance(match_groups, bs4.Tag)
+  if not isinstance(match_groups, bs4.Tag):
+    raise ValueError("problem title div not found")
   problem.title = str(match_groups.string)[2:].strip(" \r\n")
 
   match_groups = soup.find(name="div", attrs={"class": "time-limit"})
-  assert isinstance(match_groups, bs4.Tag)
+  if not isinstance(match_groups, bs4.Tag):
+    raise ValueError("time-limit div not found")
   problem.time_limit = str(match_groups.contents[-1]).strip()
 
   match_groups = soup.find(name="div", attrs={"class": "memory-limit"})
-  assert isinstance(match_groups, bs4.Tag)
+  if not isinstance(match_groups, bs4.Tag):
+    raise ValueError("memory-limit div not found")
   problem.mem_limit = str(match_groups.contents[-1]).strip()
 
   match_groups = soup.find(name="div", attrs={"class": "problem-statement"})
@@ -95,12 +98,14 @@ async def async_problem(http: AioHttpHelperInterface, contest_id: str, level: st
   problem.status = ParseProblemResult.Status.NOTVIS  # TODO for show progress
 
   match_groups = soup.find(name="div", attrs={"class": "sample-test"})
-  assert isinstance(match_groups, bs4.Tag)
+  if not isinstance(match_groups, bs4.Tag):
+    raise ValueError("sample-test div not found")
   problem.test_cases.clear()
   if match_groups:
     test_case_inputs = match_groups.find_all(name="div", attrs={"class": "input"})
     test_case_outputs = match_groups.find_all(name="div", attrs={"class": "output"})
-    assert (len(test_case_inputs) == len(test_case_outputs))  # may not? in April fool contest
+    if len(test_case_inputs) != len(test_case_outputs):  # may not? in April fool contest
+      raise ValueError("input/output test case count mismatch")
     for i in range(len(test_case_inputs)):
       t_in = test_case_inputs[i].find(name="pre").get_text("\n").strip(" \r\n")
       t_out = test_case_outputs[i].find(name="pre").get_text("\n").strip(" \r\n")

@@ -8,7 +8,7 @@ pytest_plugins = ("pytest_asyncio", )
 
 
 @pytest.mark.asyncio
-async def test_async_problems():
+async def test_async_problems() -> None:
   from codeforces_core.problem import async_problem
   mahh = MockAioHttpHelper()
 

@@ -6,7 +6,7 @@ from ..helper.MockAioHttpHelper import MockAioHttpHelper
 
 
 @pytest.mark.asyncio
-async def test_websocket():
+async def test_websocket() -> None:
   from codeforces_core.websocket import create_contest_ws_task_yield
 
   from ..helper.MockAioHttpHelper import BEFORE_OPEN_SESSION

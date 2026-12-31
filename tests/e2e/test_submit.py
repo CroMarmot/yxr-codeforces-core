@@ -8,6 +8,6 @@ E2E_CONFIG_FILE = os.path.join(test_e2e_dir, "e2e_test_config.py")
 pytest_plugins = ("pytest_asyncio", )
 
 
-def test_submit():
+def test_submit() -> None:
   # check comments in submit
   pass

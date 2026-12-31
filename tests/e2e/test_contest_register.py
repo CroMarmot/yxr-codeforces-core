@@ -14,7 +14,7 @@ pytest_plugins = ("pytest_asyncio", )
 
 
 @pytest.mark.asyncio
-async def test_e2e_register():
+async def test_e2e_register() -> None:
   from codeforces_core.account import async_login
   from codeforces_core.contest_register import RegisterResultMsg, async_register
   if not os.path.exists(E2E_CONFIG_FILE):

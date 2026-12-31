@@ -14,7 +14,7 @@ pytest_plugins = ("pytest_asyncio", )
 
 
 @pytest.mark.asyncio
-async def test_e2e_login():
+async def test_e2e_login() -> None:
   from codeforces_core.account import async_login
   if not os.path.exists(E2E_CONFIG_FILE):
     raise Exception("e2e config file [e2e_test_config.py] not found")
@@ -36,7 +36,7 @@ async def test_e2e_login():
 
 
 @pytest.mark.asyncio
-async def test_e2e_login_failed():
+async def test_e2e_login_failed() -> None:
   from codeforces_core.account import async_login
   # token_path = os.path.join(test_e2e_dir, '.temp/token')
   # cookie_jar_path = os.path.join(test_e2e_dir, '.temp/cookie_jar')
@@ -49,7 +49,7 @@ async def test_e2e_login_failed():
 
 
 @pytest.mark.asyncio
-async def test_e2e_is_user_logged_in():
+async def test_e2e_is_user_logged_in() -> None:
   from codeforces_core.account import default_login_url, is_user_logged_in
 
   # token_path = os.path.join(test_e2e_dir, '.temp/token')

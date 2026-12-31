@@ -7,7 +7,7 @@ pytest_plugins = ("pytest_asyncio", )
 
 
 @pytest.mark.asyncio
-async def test_async_friends_standing():
+async def test_async_friends_standing() -> None:
   mahh = MockAioHttpHelper()
 
   result = await async_friends_standing(mahh, contest_id="1779")
@@ -29,7 +29,7 @@ async def test_async_friends_standing():
 
 
 @pytest.mark.asyncio
-async def test_async_common_standing():
+async def test_async_common_standing() -> None:
   mahh = MockAioHttpHelper()
 
   result = await async_common_standing(mahh, contest_id="1779", page="2")
